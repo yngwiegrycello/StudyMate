@@ -554,6 +554,8 @@ button, input, select {
 .chat-bubble{max-width:88%;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.6;white-space:pre-wrap}
 .chat-bubble.bot{align-self:flex-start;background:#fff;border:1px solid #e7ecf5;color:#43577f;border-top-left-radius:4px}
 .chat-bubble.user{align-self:flex-end;background:#245cf4;color:#fff;border-top-right-radius:4px}
+
+.assistant-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}.assistant-actions button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:7px;padding:6px 9px;font-size:9px;font-weight:700}.assistant-actions button:hover{background:#ffffff30}.chat-bubble{overflow-wrap:anywhere}.chat-bubble.system-note{align-self:center;max-width:100%;font-size:9px;color:#8290aa;background:#eef3ff;border-radius:8px;padding:6px 9px}
 .chat-compose{display:flex;gap:8px;padding:13px;border-top:1px solid #edf0f7}
 .chat-compose input{min-width:0;flex:1;border:1px solid #dfe6f2;border-radius:9px;padding:11px;font-size:11px}
 .classroom-note{font-size:9px;color:#98a4bb;line-height:1.6;margin-top:9px}
@@ -763,6 +765,7 @@ button, input, select {
             <div class="panel-heading"><div><p class="eyebrow">ACCOUNT DETAILS</p><h2>Informasi profil</h2></div><span class="profile-edit-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4z"/><path d="m14.8 5.7 3.5 3.5"/></svg></span></div>
             <form id="profile-form" class="profile-form">
               <label>Nama lengkap<input id="profile-name" name="name" type="text" maxlength="60" placeholder="Nama kamu" required></label>
+              <label>Nama panggilan untuk StudyMate<input id="profile-nickname" name="nickname" type="text" maxlength="30" placeholder="Contoh: Yngwie (opsional)"></label>
               <label>Email<input id="profile-email" name="email" type="email" disabled></label>
               <div class="two-fields">
                 <label>Sekolah / kampus<input id="profile-school" name="school" type="text" maxlength="80" placeholder="Nama sekolah atau kampus"></label>
@@ -812,13 +815,17 @@ button, input, select {
       <div class="assistant-head">
         <button type="button" class="modal-close" data-close="assistant-modal" aria-label="Tutup">×</button>
         <h2 id="assistant-title">StudyMate AI Assistant ✦</h2>
-        <p>Asisten belajar untuk membantu memahami materi.</p>
+        <p id="assistant-subtitle">Mendukung 17 mata pelajaran umum dan peminatan · mengenali profil belajarmu · Offline</p>
+        <div class="assistant-actions">
+          <button type="button" id="assistant-profile-btn">👤 Profil belajar</button>
+          <button type="button" id="assistant-clear-btn">Hapus percakapan</button>
+        </div>
       </div>
       <div class="chat-log" id="chat-log">
-        <div class="chat-bubble bot">Hai! Aku StudyMate. Tulis materi atau pertanyaan yang ingin kamu pahami. Untuk versi demo ini, jawaban masih berupa bantuan dasar berbasis topik.</div>
+        <div class="chat-bubble bot" id="assistant-welcome">Hai! Aku StudyMate, asisten belajar offline untuk 17 mata pelajaran umum dan peminatan. Aku bisa menyesuaikan bantuan berdasarkan profil belajarmu, mengingat percakapan di browser ini, dan membantu memeriksa kemungkinan typo.</div>
       </div>
       <form class="chat-compose" id="chat-form">
-        <input id="chat-input" autocomplete="off" maxlength="500" placeholder="Contoh: Jelaskan apa itu subnetting..." required>
+        <input id="chat-input" autocomplete="off" maxlength="5000" placeholder="Contoh: Matematika — jelaskan persentase..." required>
         <button class="primary-btn" type="submit">Kirim</button>
       </form>
     </section>
@@ -931,6 +938,16 @@ document.addEventListener("keydown", e => {
 
 // Local demo sign-in: this is a front-end prototype, not secure account authentication.
 const AUTH_SESSION_KEY = "studymate_demo_session";
+const AUTH_USERS_KEY = "studymate_demo_users_v1";
+function readLocalUserBook(){try{return JSON.parse(localStorage.getItem(AUTH_USERS_KEY)||"{}")||{};}catch(_){return {};}}
+function cacheLocalUser(user){
+ if(!user||!user.email)return;
+ const book=readLocalUserBook();
+ const safeProfile={};
+ ["name","nickname","school","grade","focus","goal","preferredSubject"].forEach(k=>{if(user[k]!==undefined)safeProfile[k]=user[k];});
+ book[String(user.email).toLowerCase()]={...(book[String(user.email).toLowerCase()]||{}),...safeProfile,email:String(user.email).toLowerCase()};
+ try{localStorage.setItem(AUTH_USERS_KEY,JSON.stringify(book));}catch(_){}
+}
 let authMode = "login";
 const authScreen = document.getElementById("auth-screen");
 const appShell = document.querySelector(".app-shell");
@@ -939,15 +956,17 @@ function showApp(user){
   authScreen.classList.add("hidden");
   appShell.classList.remove("hidden");
   if(mobileNav) mobileNav.classList.remove("hidden");
-  const name = user.name || user.email.split("@")[0];
+  const fullName = user.name || user.email.split("@")[0];
+  const name = user.nickname || fullName.split(/\s+/)[0] || fullName;
   document.getElementById("user-greeting").textContent = "Halo, " + name;
   document.getElementById("user-avatar").textContent = name.trim().charAt(0).toUpperCase() || "S";
   const profileName = document.getElementById("profile-display-name");
   if(profileName){
-    profileName.textContent = name;
+    profileName.textContent = fullName;
     document.getElementById("profile-display-email").textContent = user.email || "";
     document.getElementById("profile-avatar-large").textContent = name.trim().charAt(0).toUpperCase() || "S";
-    document.getElementById("profile-name").value = user.name || name;
+    document.getElementById("profile-name").value = user.name || fullName;
+    document.getElementById("profile-nickname").value = user.nickname || "";
     document.getElementById("profile-email").value = user.email || "";
     document.getElementById("profile-school").value = user.school || "";
     document.getElementById("profile-grade").value = user.grade || "";
@@ -989,11 +1008,21 @@ document.getElementById("auth-form").addEventListener("submit",e=>{
   if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent="Masukkan alamat email yang valid.";return;}
   if(password.length<6){error.textContent="Password minimal 6 karakter.";return;}
   if(authMode==="register"&&!name){error.textContent="Nama lengkap perlu diisi.";return;}
-  const user={name:name||email.split("@")[0],email};
+  const userBook=readLocalUserBook();
+  let user;
+  if(authMode==="register"){
+    if(userBook[email]){error.textContent="Email ini sudah terdaftar di browser ini. Silakan masuk.";return;}
+    user={name,email,nickname:"",school:"",grade:"",focus:"",goal:"",preferredSubject:""};
+    cacheLocalUser(user);
+  }else{
+    const remembered=userBook[email]||{};
+    user={...remembered,email,name:remembered.name||email.split("@")[0]};
+    cacheLocalUser(user);
+  }
   localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(user));
   error.textContent="";
   showApp(user);
-  toast(authMode==="register"?"Akun demo berhasil dibuat. Selamat belajar!":"Berhasil masuk. Selamat datang kembali!");
+  toast(authMode==="register"?"Akun demo berhasil dibuat. Selamat belajar!":"Berhasil masuk. Profil lokalmu dimuat kembali!");
   document.getElementById("auth-form").reset();
 });
 
@@ -1005,15 +1034,18 @@ document.getElementById("profile-form").addEventListener("submit",e=>{
   try{user=JSON.parse(localStorage.getItem(AUTH_SESSION_KEY)||"null");}catch(_){user=null;}
   if(!user || !user.email){toast("Silakan masuk kembali untuk mengubah profil.");return;}
   user.name=document.getElementById("profile-name").value.trim();
+  user.nickname=document.getElementById("profile-nickname").value.trim();
   user.school=document.getElementById("profile-school").value.trim();
   user.grade=document.getElementById("profile-grade").value.trim();
   user.focus=document.getElementById("profile-focus").value.trim();
   user.goal=document.getElementById("profile-goal").value;
   localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(user));
+  cacheLocalUser(user);
   showApp(user);
   toast("Profil berhasil diperbarui!");
 });
 document.getElementById("logout-btn").addEventListener("click",()=>{
+  cacheLocalUser(readStudentProfile());
   localStorage.removeItem(AUTH_SESSION_KEY);
   setAuthMode("login");
   showAuth();
@@ -1028,38 +1060,483 @@ try{
 window.addEventListener("load",()=>setTimeout(()=>document.getElementById("sm-loader")?.classList.add("is-done"),950));
 setTimeout(()=>document.getElementById("sm-loader")?.classList.add("is-done"),2200);
 
-// Assistant demo. A real generative AI connection needs a protected server-side API.
+// StudyMate offline tutor: runs entirely in this HTML file; no server/API required.
 const assistantModal=document.getElementById("assistant-modal");
-function openAssistant(){assistantModal.classList.remove("hidden");setTimeout(()=>document.getElementById("chat-input").focus(),80);}
+function openAssistant(){loadStudyChat();assistantModal.classList.remove("hidden");setTimeout(()=>document.getElementById("chat-input").focus(),80);}
 document.getElementById("open-assistant").addEventListener("click",openAssistant);
 document.getElementById("assistant-fab").addEventListener("click",openAssistant);
-function tutorReply(q){
- const x=q.toLowerCase();
- if(/subnet|ip address|network/.test(x)) return "Kita bahas jaringan komputer ya.\
-\
-Subnetting adalah cara membagi satu jaringan IP menjadi beberapa jaringan yang lebih kecil. Tujuannya agar pengelolaan alamat IP lebih rapi dan efisien.\
-\
-Langkah belajar: 1) tentukan IP dan prefix, 2) cari subnet mask, 3) hitung jumlah network dan host, 4) tentukan network, broadcast, dan rentang host.\
-\
-Kirim contoh soalmu kalau ingin kita kerjakan tahap demi tahap.";
- if(/turunan|derivative|kalkulus/.test(x)) return "Turunan menunjukkan laju perubahan suatu fungsi. Aturan dasar yang sering dipakai: jika f(x)=xⁿ, maka f'(x)=n·xⁿ⁻¹.\
-\
-Contoh: f(x)=x³, sehingga f'(x)=3x². Kirim soal lengkapmu agar kita uraikan langkahnya.";
- if(/html|css|javascript|program/.test(x)) return "Untuk pemrograman, coba pecah masalah menjadi tiga bagian: input, proses, dan output. Jelaskan bagian kode atau pesan error yang membingungkan, lalu kita telusuri bersama.";
- if(/belajar|jadwal|fokus|malas/.test(x)) return "Coba mulai dari satu target kecil: pilih satu tugas paling dekat tenggatnya, kerjakan 20–25 menit, lalu istirahat 5 menit. Setelah itu tandai progresmu di Daftar Tugas. Kamu bisa kirim daftar tugas agar aku bantu urutkan.";
- return "Aku bisa bantu menjelaskan konsep, membuat rangkuman, memberi contoh, dan memecah tugas menjadi langkah-langkah kecil. Untuk jawaban yang lebih tepat, sebutkan mata pelajaran dan bagian yang sedang kamu pelajari.\
-\
-Catatan: asisten pada file demo ini belum terhubung ke model AI online, jadi responsnya masih berupa panduan dasar.";
+
+const studyTopics=[
+ {keys:["krs"],title:"KRS (Kartu Rencana Studi)",body:"KRS adalah dokumen yang berisi daftar mata kuliah yang direncanakan untuk diambil mahasiswa pada satu semester. KRS biasanya diisi melalui sistem akademik kampus dan perlu mengikuti ketentuan jumlah SKS, prasyarat mata kuliah, serta jadwal yang tersedia."},
+ {keys:["khs"],title:"KHS (Kartu Hasil Studi)",body:"KHS adalah dokumen yang menampilkan hasil studi mahasiswa dalam satu semester, seperti mata kuliah, nilai, jumlah SKS, dan indeks prestasi semester (IPS). KHS digunakan untuk mengevaluasi hasil belajar selama semester tersebut."},
+ {keys:["uk t","ukt","uang kuliah tunggal"],title:"UKT",body:"UKT (Uang Kuliah Tunggal) adalah biaya pendidikan yang dibayarkan mahasiswa pada perguruan tinggi negeri berdasarkan ketentuan kampus dan kelompok kemampuan ekonomi. Besaran dan prosedur pengajuan keringanan mengikuti aturan masing-masing perguruan tinggi."},
+ {keys:["subnetting","subnet mask","subnet"],title:"Subnetting jaringan",body:"Subnetting adalah proses membagi satu jaringan IP menjadi beberapa jaringan yang lebih kecil. Tujuannya membantu pengelolaan alamat IP, membatasi domain broadcast, dan menggunakan alamat secara lebih terstruktur. Untuk mengerjakan soal, identifikasi alamat IP dan prefix, tentukan subnet mask, ukuran blok, network ID, broadcast, serta rentang host."},
+ {keys:["osi layer","model osi"],title:"7 lapisan OSI",body:"Model OSI membagi komunikasi jaringan menjadi tujuh lapisan: 1) Physical — mengirim bit melalui media, 2) Data Link — komunikasi dalam satu link dan alamat MAC, 3) Network — pengalamatan IP dan routing, 4) Transport — komunikasi antaraplikasi seperti TCP/UDP, 5) Session — mengelola sesi, 6) Presentation — format dan enkripsi data, 7) Application — layanan jaringan yang digunakan aplikasi."},
+ {keys:["tcp","udp"],title:"TCP dan UDP",body:"TCP adalah protokol transport yang berorientasi koneksi dan memastikan data diterima secara berurutan melalui mekanisme pengecekan serta pengiriman ulang. UDP lebih sederhana dan tidak menjamin pengiriman atau urutan paket, tetapi memiliki overhead lebih kecil. TCP umum untuk web dan transfer berkas; UDP sering digunakan untuk streaming, game, dan komunikasi real-time."},
+ {keys:["topologi jaringan","topologi"],title:"Topologi jaringan",body:"Topologi jaringan adalah susunan hubungan antarperangkat dalam jaringan. Contohnya: star (perangkat terhubung ke pusat seperti switch), bus (berbagi satu jalur utama), ring (membentuk lingkaran), mesh (memiliki banyak jalur antarnode), dan tree (struktur bertingkat). Pemilihan topologi mempertimbangkan biaya, kebutuhan, skalabilitas, dan toleransi gangguan."},
+ {keys:["ram","random access memory"],title:"RAM",body:"RAM (Random Access Memory) adalah memori sementara yang menyimpan data dan instruksi yang sedang digunakan CPU. RAM bersifat volatil, artinya isinya hilang ketika daya dimatikan. Kapasitas dan kecepatan RAM dapat memengaruhi kelancaran multitasking."},
+ {keys:["cpu","prosesor","processor"],title:"CPU",body:"CPU (Central Processing Unit) adalah unit pemroses utama komputer. CPU menjalankan instruksi program, melakukan operasi aritmetika dan logika, serta mengatur kerja komponen lain. Bagian pentingnya meliputi ALU, control unit, dan register."},
+ {keys:["fotosintesis"],title:"Fotosintesis",body:"Fotosintesis adalah proses tumbuhan hijau mengubah energi cahaya menjadi energi kimia. Dengan bantuan klorofil, tumbuhan menggunakan air dan karbon dioksida untuk menghasilkan glukosa serta melepaskan oksigen. Secara sederhana: karbon dioksida + air + cahaya → glukosa + oksigen."},
+ {keys:["sistem pernapasan","pernapasan manusia","respirasi"],title:"Sistem pernapasan manusia",body:"Sistem pernapasan berfungsi mengambil oksigen dan mengeluarkan karbon dioksida. Jalur udara secara umum: hidung atau mulut → faring → laring → trakea → bronkus → bronkiolus → alveolus. Pertukaran gas terjadi di alveolus, tempat oksigen masuk ke darah dan karbon dioksida berpindah dari darah ke udara."},
+ {keys:["sel adalah","organel","mitokondria"],title:"Sel dan organel",body:"Sel adalah unit struktural dan fungsional terkecil makhluk hidup. Membran sel mengatur keluar-masuk zat, sitoplasma menjadi tempat berbagai reaksi, inti menyimpan materi genetik, dan mitokondria menghasilkan sebagian besar ATP melalui respirasi sel. Sel tumbuhan juga memiliki dinding sel, kloroplas, dan vakuola besar."},
+ {keys:["hukum newton","newton"],title:"Hukum Newton",body:"Hukum I Newton: benda mempertahankan keadaan diam atau gerak lurus beraturan jika resultan gaya nol. Hukum II: resultan gaya sama dengan massa dikali percepatan (ΣF = m·a). Hukum III: setiap aksi memiliki reaksi yang sama besar dan berlawanan arah, bekerja pada benda yang berbeda."},
+ {keys:["energi kinetik"],title:"Energi kinetik",body:"Energi kinetik adalah energi yang dimiliki benda karena bergerak. Rumusnya Ek = ½mv², dengan m adalah massa dalam kilogram dan v adalah kecepatan dalam meter per sekon. Karena kecepatan dikuadratkan, perubahan kecepatan sangat memengaruhi energi kinetik."},
+ {keys:["energi potensial"],title:"Energi potensial gravitasi",body:"Energi potensial gravitasi adalah energi karena posisi atau ketinggian benda. Dekat permukaan bumi, rumus sederhananya Ep = m·g·h, dengan m = massa (kg), g ≈ 9,8 m/s², dan h = ketinggian (m) dari titik acuan."},
+ {keys:["asam basa","ph"],title:"Asam, basa, dan pH",body:"Asam meningkatkan konsentrasi ion H⁺ dalam larutan, sedangkan basa berkaitan dengan penerimaan H⁺ atau peningkatan ion OH⁻. Skala pH umumnya 0–14: pH di bawah 7 bersifat asam, 7 netral, dan di atas 7 basa pada kondisi standar. Indikator seperti lakmus dapat membantu menguji sifat larutan."},
+ {keys:["ikatan ion","ikatan kovalen","ikatan kimia"],title:"Ikatan kimia",body:"Ikatan ion terbentuk melalui perpindahan elektron dan tarik-menarik ion bermuatan berlawanan, biasanya antara logam dan nonlogam. Ikatan kovalen terbentuk ketika atom berbagi pasangan elektron, umumnya antarunsur nonlogam. Sifat senyawa bergantung pada struktur dan jenis ikatannya."},
+ {keys:["teks eksplanasi"],title:"Teks eksplanasi",body:"Teks eksplanasi menjelaskan proses terjadinya suatu fenomena, baik alam, sosial, maupun budaya. Struktur umumnya terdiri atas pernyataan umum, deretan penjelas yang menerangkan urutan sebab atau proses, dan interpretasi atau penutup (jika digunakan). Ciri bahasanya antara lain konjungsi sebab-akibat dan istilah sesuai topik."},
+ {keys:["teks prosedur"],title:"Teks prosedur",body:"Teks prosedur berisi langkah-langkah untuk melakukan atau membuat sesuatu. Struktur yang umum adalah tujuan, alat dan bahan (bila diperlukan), serta langkah-langkah berurutan. Gunakan kalimat perintah, kata kerja tindakan, dan penanda urutan seperti pertama, kemudian, dan terakhir."},
+ {keys:["kalimat efektif"],title:"Kalimat efektif",body:"Kalimat efektif menyampaikan gagasan secara jelas, logis, hemat, dan sesuai kaidah bahasa. Perhatikan kesepadanan struktur, kehematan kata, ketepatan pilihan kata, kesejajaran bentuk, serta kejelasan hubungan antargagasan. Hindari pengulangan yang tidak diperlukan dan susunan yang ambigu."},
+ {keys:["simple present"],title:"Simple Present Tense",body:"Simple Present digunakan untuk kebiasaan, fakta umum, dan keadaan yang relatif tetap. Pola verbal: Subject + V1 (tambahkan -s/-es untuk he/she/it). Bentuk negatif: do/does + not + V1. Pertanyaan: Do/Does + subject + V1? Contoh: “She studies every day.”"},
+ {keys:["past tense","simple past"],title:"Simple Past Tense",body:"Simple Past digunakan untuk kejadian yang sudah selesai di masa lalu. Pola positif: Subject + Verb 2. Bentuk negatif: Subject + did not + Verb 1. Pertanyaan: Did + subject + Verb 1? Contoh: “They visited the museum yesterday.”"},
+ {keys:["proklamasi kemerdekaan","proklamasi"],title:"Proklamasi Kemerdekaan Indonesia",body:"Proklamasi Kemerdekaan Indonesia pada 17 Agustus 1945 menyatakan bahwa bangsa Indonesia merdeka. Peristiwa ini menjadi tonggak berdirinya negara Indonesia dan dibacakan oleh Soekarno didampingi Mohammad Hatta di Jakarta. Setelah proklamasi, bangsa Indonesia melanjutkan pembentukan perangkat dan pemerintahan negara."},
+ {keys:["pancasila"],title:"Pancasila",body:"Pancasila adalah dasar negara dan ideologi bangsa Indonesia. Lima silanya adalah: 1) Ketuhanan Yang Maha Esa, 2) Kemanusiaan yang Adil dan Beradab, 3) Persatuan Indonesia, 4) Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan, 5) Keadilan Sosial bagi Seluruh Rakyat Indonesia. Nilai-nilainya menjadi pedoman kehidupan berbangsa dan bernegara."},
+ {keys:["demokrasi"],title:"Demokrasi",body:"Demokrasi adalah sistem pemerintahan yang menempatkan rakyat sebagai pemegang kedaulatan. Pelaksanaannya dapat melalui perwakilan maupun partisipasi langsung. Prinsip pentingnya meliputi pemilihan yang berkala, persamaan di hadapan hukum, kebebasan berpendapat yang bertanggung jawab, perlindungan hak, dan supremasi hukum."},
+ {keys:["permintaan dan penawaran","hukum permintaan","hukum penawaran"],title:"Permintaan dan penawaran",body:"Dalam ekonomi, hukum permintaan menyatakan bahwa ketika harga naik, jumlah barang yang diminta cenderung turun, dengan faktor lain tetap. Hukum penawaran menyatakan bahwa ketika harga naik, jumlah barang yang ditawarkan cenderung naik. Keseimbangan pasar terjadi ketika jumlah yang diminta sama dengan jumlah yang ditawarkan."},
+ {keys:["inflasi"],title:"Inflasi",body:"Inflasi adalah kenaikan tingkat harga barang dan jasa secara umum dan terus-menerus dalam suatu periode. Dampaknya antara lain menurunnya daya beli jika pendapatan tidak naik sebanding. Inflasi dapat dipengaruhi peningkatan permintaan, kenaikan biaya produksi, dan faktor lain."},
+ {keys:["flowchart","diagram alir"],title:"Flowchart",body:"Flowchart adalah diagram yang menggambarkan urutan proses atau algoritma menggunakan simbol. Oval biasanya menandai mulai/selesai, persegi panjang menunjukkan proses, jajar genjang menunjukkan input/output, belah ketupat menunjukkan keputusan, dan panah menunjukkan aliran langkah."}
+];
+
+// Expanded curriculum library: common school-level concepts across all requested subjects.
+// This remains an offline rule-and-content tutor, not a hosted generative AI model.
+const extraStudyTopics = [
+ // Pendidikan Agama dan Budi Pekerti
+ {keys:["rukun iman"],title:"Rukun Iman",body:"Dalam pembelajaran Pendidikan Agama Islam, rukun iman terdiri atas enam: iman kepada Allah, malaikat, kitab-kitab, rasul, hari akhir, serta qada dan qadar. Keenamnya merupakan pokok keyakinan yang saling berkaitan. Jika materi agamamu berbeda, sebutkan agama atau tradisi yang dipelajari agar penjelasannya sesuai."},
+ {keys:["rukun islam"],title:"Rukun Islam",body:"Dalam pembelajaran Pendidikan Agama Islam, rukun Islam terdiri atas syahadat, salat, zakat, puasa Ramadan, dan haji bagi yang mampu. Rukun-rukun ini menggambarkan dasar praktik ibadah seorang Muslim. Untuk pembahasan lintas agama, sebutkan tradisi atau materi yang sedang dipelajari."},
+ {keys:["akhlak terpuji","perilaku terpuji"],title:"Akhlak dan Budi Pekerti",body:"Akhlak dan budi pekerti berkaitan dengan kebiasaan bersikap baik dalam kehidupan. Contohnya jujur, bertanggung jawab, menghormati orang lain, adil, peduli, disiplin, dan menepati janji. Sikap tersebut terlihat melalui tindakan nyata, misalnya tidak menyontek, mendengarkan pendapat teman, dan menjaga fasilitas bersama."},
+ {keys:["toleransi beragama","kerukunan umat beragama","hidup rukun"],title:"Toleransi dan Kerukunan",body:"Toleransi berarti menghormati perbedaan keyakinan, pendapat, budaya, dan kebiasaan tanpa memaksakan kehendak. Dalam kehidupan beragama, toleransi diwujudkan dengan menghormati orang yang menjalankan ibadah, tidak merendahkan keyakinan lain, serta bekerja sama dalam urusan sosial dengan tetap memegang keyakinan masing-masing."},
+ {keys:["zakat fitrah","zakat"],title:"Zakat",body:"Dalam Pendidikan Agama Islam, zakat adalah kewajiban mengeluarkan sebagian harta menurut ketentuan syariat untuk golongan penerima yang berhak. Zakat fitrah berkaitan dengan akhir Ramadan, sedangkan zakat mal berkaitan dengan harta yang memenuhi syarat tertentu. Ketentuan nisab, kadar, dan waktu pembayaran perlu merujuk pada materi serta ketentuan lembaga keagamaan yang dipelajari."},
+ {keys:["puasa ramadan","puasa"],title:"Puasa Ramadan",body:"Dalam Islam, puasa Ramadan adalah ibadah menahan diri dari hal-hal yang membatalkan puasa sejak terbit fajar hingga terbenam matahari, disertai niat. Puasa juga melatih pengendalian diri, kepedulian, kesabaran, dan kejujuran. Pelajari pula syarat wajib, syarat sah, hal yang membatalkan, serta orang yang mendapat keringanan sesuai materi kelas."},
+ // Pancasila / PPKn
+ {keys:["hak dan kewajiban warga negara","hak kewajiban warga negara","hak dan kewajiban"],title:"Hak dan Kewajiban Warga Negara",body:"Hak adalah sesuatu yang layak diterima seseorang, sedangkan kewajiban adalah sesuatu yang harus dilaksanakan dengan tanggung jawab. Contoh hak warga negara antara lain memperoleh pendidikan dan perlindungan hukum. Contoh kewajiban antara lain menaati hukum, menghormati hak orang lain, dan ikut menjaga persatuan. Hak dan kewajiban perlu dijalankan secara seimbang."},
+ {keys:["uud 1945","undang undang dasar 1945","konstitusi indonesia"],title:"UUD Negara Republik Indonesia Tahun 1945",body:"UUD Negara Republik Indonesia Tahun 1945 adalah hukum dasar tertulis Indonesia. UUD mengatur dasar negara, bentuk dan kedaulatan negara, lembaga negara, hak asasi manusia, serta hubungan negara dan warga negara. Pembukaannya memuat dasar dan tujuan pembentukan negara, sedangkan pasal-pasalnya mengatur penyelenggaraan kehidupan bernegara."},
+ {keys:["bhineka tunggal ika","bhinneka tunggal ika"],title:"Bhinneka Tunggal Ika",body:"Bhinneka Tunggal Ika berarti berbeda-beda tetapi tetap satu. Semboyan ini menggambarkan persatuan Indonesia di tengah keberagaman suku, agama, bahasa, budaya, dan adat. Penerapannya antara lain menghargai perbedaan, tidak melakukan diskriminasi, bermusyawarah, dan bekerja sama."},
+ {keys:["norma hukum","norma sosial","macam macam norma","jenis norma"],title:"Norma dalam Masyarakat",body:"Norma adalah aturan atau pedoman perilaku dalam kehidupan bersama. Jenis yang sering dipelajari meliputi norma agama, kesusilaan, kesopanan, dan hukum. Norma agama bersumber dari ajaran agama; kesusilaan dari hati nurani; kesopanan dari kebiasaan pergaulan; dan hukum dari aturan resmi yang memiliki sanksi tegas."},
+ {keys:["musyawarah mufakat","musyawarah"],title:"Musyawarah dan Mufakat",body:"Musyawarah adalah pembahasan bersama untuk mencari keputusan yang mempertimbangkan kepentingan anggota kelompok. Mufakat adalah kesepakatan yang dicapai melalui proses tersebut. Sikap penting dalam musyawarah adalah mendengarkan, menyampaikan pendapat dengan sopan, tidak memaksakan kehendak, dan menerima keputusan bersama secara bertanggung jawab."},
+ // Bahasa Indonesia
+ {keys:["ide pokok","gagasan pokok","pokok pikiran"],title:"Ide Pokok atau Gagasan Utama",body:"Ide pokok adalah gagasan utama yang menjadi inti pembahasan paragraf. Cara menemukannya: baca seluruh paragraf, tentukan hal yang paling banyak dibahas, lalu periksa kalimat yang menaungi kalimat lain. Ide pokok dapat berada di awal, akhir, atau tersirat di seluruh paragraf. Kalimat penjelas berfungsi mendukung ide pokok."},
+ {keys:["teks deskripsi","deskripsi"],title:"Teks Deskripsi",body:"Teks deskripsi menggambarkan objek, tempat, orang, atau suasana secara terperinci agar pembaca seolah-olah dapat membayangkannya. Struktur yang umum meliputi identifikasi atau gambaran umum objek dan deskripsi bagian. Ciri bahasanya antara lain kata sifat, rincian pancaindra, dan pilihan kata yang konkret."},
+ {keys:["teks narasi","narasi"],title:"Teks Narasi",body:"Teks narasi menceritakan rangkaian peristiwa secara kronologis atau dengan alur tertentu. Unsur yang sering dibahas adalah tokoh, penokohan, latar, alur, konflik, sudut pandang, dan amanat. Narasi dapat berupa cerita fiksi maupun kisah faktual."},
+ {keys:["teks eksposisi","eksposisi"],title:"Teks Eksposisi",body:"Teks eksposisi menyampaikan pendapat atau informasi disertai alasan dan fakta agar pembaca memahami suatu isu. Struktur umum: tesis atau pendapat awal, rangkaian argumentasi, dan penegasan ulang. Informasi pendukung sebaiknya relevan, logis, dan dapat diperiksa."},
+ {keys:["teks persuasi","persuasi"],title:"Teks Persuasi",body:"Teks persuasi bertujuan mengajak atau memengaruhi pembaca melakukan sesuatu. Isinya memuat pengenalan isu, rangkaian argumen atau alasan, ajakan, serta penegasan kembali. Ajakan yang baik didukung alasan yang masuk akal dan bahasa yang santun."},
+ {keys:["teks argumentasi","argumentasi"],title:"Teks Argumentasi",body:"Teks argumentasi menyampaikan pendapat yang didukung alasan, data, contoh, atau bukti. Tujuannya membuat pembaca memahami dasar suatu pendapat. Argumen yang kuat harus relevan, logis, tidak bertentangan, dan membedakan fakta dari opini."},
+ {keys:["majas personifikasi","personifikasi"],title:"Majas Personifikasi",body:"Personifikasi adalah majas yang memberikan sifat atau tindakan manusia kepada benda mati, hewan, atau konsep abstrak. Contoh: “Angin malam berbisik di sela pepohonan.” Angin digambarkan seolah-olah dapat berbisik seperti manusia."},
+ {keys:["majas metafora","metafora"],title:"Majas Metafora",body:"Metafora adalah perbandingan langsung yang menyamakan satu hal dengan hal lain tanpa kata pembanding seperti bagai atau seperti. Contoh: “Dia adalah bintang kelas.” Ungkapan bintang kelas bermakna siswa yang menonjol dalam prestasi, bukan bintang sungguhan."},
+ {keys:["puisi","unsur puisi"],title:"Puisi dan Unsurnya",body:"Puisi menyampaikan gagasan, perasaan, atau pengalaman melalui bahasa yang padat dan memperhatikan pilihan kata serta bunyi. Unsur fisik yang sering dipelajari meliputi diksi, imaji, kata konkret, majas, rima, dan tipografi. Unsur batinnya meliputi tema, rasa, nada, dan amanat."},
+ {keys:["kalimat utama"],title:"Kalimat Utama",body:"Kalimat utama memuat inti paragraf dan menjadi tempat gagasan utama dinyatakan secara jelas. Kalimat penjelas memberikan rincian, contoh, alasan, atau bukti. Kalimat utama dapat terletak di awal paragraf (deduktif), di akhir (induktif), atau di awal dan akhir (campuran)."},
+ // Mathematics
+ {keys:["persentase","persen"],title:"Persentase",body:"Persentase menyatakan bagian dari keseluruhan dalam bentuk per seratus. Rumus: persentase = (bagian ÷ keseluruhan) × 100%. Contoh: 20 dari 80 = (20 ÷ 80) × 100% = 25%. Untuk mencari nilai 15% dari 200, hitung 0,15 × 200 = 30."},
+ {keys:["pecahan","operasi pecahan"],title:"Pecahan",body:"Pecahan menyatakan bagian dari keseluruhan dan ditulis a/b, dengan b tidak sama dengan nol. Penjumlahan atau pengurangan pecahan memerlukan penyebut yang sama. Perkalian dilakukan dengan mengalikan pembilang dan penyebut. Pembagian dilakukan dengan mengalikan pecahan pertama dengan kebalikan pecahan kedua. Sederhanakan hasil jika memungkinkan."},
+ {keys:["luas segitiga","rumus luas segitiga"],title:"Luas Segitiga",body:"Luas segitiga dihitung dengan rumus L = ½ × alas × tinggi. Contoh: alas 10 cm dan tinggi 6 cm, maka L = ½ × 10 × 6 = 30 cm². Tinggi harus tegak lurus terhadap alas yang dipilih."},
+ {keys:["keliling segitiga"],title:"Keliling Segitiga",body:"Keliling segitiga adalah jumlah panjang ketiga sisinya: K = a + b + c. Contoh: sisi 5 cm, 6 cm, dan 7 cm menghasilkan keliling 18 cm. Jumlah dua sisi segitiga harus lebih besar daripada sisi ketiga."},
+ {keys:["luas persegi panjang"],title:"Luas Persegi Panjang",body:"Luas persegi panjang dihitung dengan L = panjang × lebar. Contoh: panjang 8 cm dan lebar 5 cm, maka luas = 8 × 5 = 40 cm²."},
+ {keys:["keliling persegi panjang"],title:"Keliling Persegi Panjang",body:"Keliling persegi panjang adalah K = 2 × (panjang + lebar). Contoh: panjang 8 cm dan lebar 5 cm, maka K = 2 × (8 + 5) = 26 cm."},
+ {keys:["luas lingkaran","rumus lingkaran"],title:"Luas Lingkaran",body:"Luas lingkaran dihitung dengan L = πr², dengan r sebagai jari-jari. Gunakan π ≈ 3,14 atau 22/7 sesuai angka yang tersedia. Jika jari-jari 7 cm, luas = 22/7 × 7 × 7 = 154 cm²."},
+ {keys:["keliling lingkaran"],title:"Keliling Lingkaran",body:"Keliling lingkaran dihitung dengan K = 2πr atau K = πd, dengan r jari-jari dan d diameter. Diameter adalah dua kali jari-jari. Untuk r = 7 cm, K = 2 × 22/7 × 7 = 44 cm."},
+ {keys:["teorema pythagoras","pythagoras"],title:"Teorema Pythagoras",body:"Pada segitiga siku-siku, kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi siku-sikunya: c² = a² + b². Contoh sisi siku-siku 3 cm dan 4 cm: c = √(9 + 16) = √25 = 5 cm. Sisi miring adalah sisi yang berhadapan dengan sudut 90 derajat."},
+ {keys:["persamaan linear satu variabel","plsv"],title:"Persamaan Linear Satu Variabel",body:"Persamaan linear satu variabel adalah kalimat matematika dengan satu variabel berpangkat satu dan tanda sama dengan. Contoh: 3x + 5 = 20. Kurangi kedua ruas dengan 5 sehingga 3x = 15, lalu bagi kedua ruas dengan 3 sehingga x = 5. Operasi yang sama harus diterapkan pada kedua ruas."},
+ {keys:["sistem persamaan linear dua variabel","spldv"],title:"Sistem Persamaan Linear Dua Variabel",body:"SPLDV adalah dua persamaan linear yang melibatkan dua variabel, biasanya x dan y. Metode penyelesaian meliputi substitusi, eliminasi, dan grafik. Solusinya adalah pasangan nilai (x,y) yang memenuhi kedua persamaan sekaligus. Periksa jawaban dengan memasukkan nilai tersebut ke kedua persamaan."},
+ {keys:["mean median modus","rata rata median modus","modus median mean"],title:"Mean, Median, dan Modus",body:"Mean adalah jumlah seluruh data dibagi banyak data. Median adalah nilai tengah setelah data diurutkan; untuk jumlah data genap, median adalah rata-rata dua nilai tengah. Modus adalah nilai yang paling sering muncul. Ketiganya merupakan ukuran pemusatan data dengan kegunaan yang berbeda."},
+ {keys:["peluang","probabilitas"],title:"Peluang",body:"Peluang menyatakan kemungkinan terjadinya suatu kejadian. Untuk hasil yang sama mungkin, P(A) = banyak hasil yang mendukung A ÷ banyak seluruh hasil yang mungkin. Nilai peluang berada antara 0 dan 1. Peluang 0 berarti mustahil, sedangkan peluang 1 berarti pasti."},
+ // English
+ {keys:["pronoun","kata ganti bahasa inggris","subject pronoun"],title:"Pronouns",body:"Pronoun adalah kata ganti untuk menggantikan noun. Subject pronouns: I, you, we, they, he, she, it. Object pronouns: me, you, us, them, him, her, it. Possessive forms menunjukkan kepemilikan, misalnya my/mine, your/yours, dan their/theirs. Pilih bentuk sesuai fungsi kata dalam kalimat."},
+ {keys:["present continuous","present progressive"],title:"Present Continuous Tense",body:"Present Continuous digunakan untuk kegiatan yang sedang berlangsung atau situasi sementara. Pola: Subject + am/is/are + verb-ing. Contoh: “She is reading a book.” Bentuk negatif menggunakan not setelah am/is/are; pertanyaan menempatkan am/is/are di awal kalimat."},
+ {keys:["present perfect"],title:"Present Perfect Tense",body:"Present Perfect menghubungkan pengalaman atau kejadian masa lalu dengan keadaan saat ini. Pola: Subject + has/have + past participle (V3). Contoh: “I have finished my homework.” Gunakan has untuk he/she/it dan have untuk I/you/we/they."},
+ {keys:["passive voice"],title:"Passive Voice",body:"Passive voice menekankan penerima tindakan, bukan pelaku. Pola dasarnya: Subject + be + past participle (V3), dengan bentuk be menyesuaikan tense dan subjek. Contoh aktif: “The teacher explains the lesson.” Pasif: “The lesson is explained by the teacher.” Pelaku dengan by dapat dihilangkan jika tidak penting."},
+ {keys:["comparative","superlative","degree of comparison"],title:"Degrees of Comparison",body:"Degrees of comparison digunakan untuk membandingkan sifat. Positive menyatakan sifat biasa (tall). Comparative membandingkan dua hal (taller than atau more careful than). Superlative menyatakan tingkat paling tinggi dalam kelompok (the tallest atau the most careful). Bentuknya bergantung pada panjang dan pola kata sifat."},
+ {keys:["conditional sentence","if clause"],title:"Conditional Sentences",body:"Conditional sentences menyatakan hubungan syarat dan hasil. Zero conditional: if + simple present, simple present (fakta umum). First conditional: if + simple present, will + verb (kemungkinan nyata di masa depan). Second conditional: if + simple past, would + verb (situasi hipotetis). Third conditional: if + past perfect, would have + V3 (andaian masa lalu)."},
+ {keys:["procedure text"],title:"Procedure Text",body:"Procedure text menjelaskan cara melakukan atau membuat sesuatu. Struktur umum: goal/aim, materials/tools (bila diperlukan), dan steps. Ciri bahasa: imperative verbs seperti cut, mix, dan turn on; sequence words seperti first, next, then, finally; serta kalimat yang jelas dan berurutan."},
+ {keys:["descriptive text"],title:"Descriptive Text",body:"Descriptive text menggambarkan orang, tempat, hewan, atau benda secara khusus. Struktur umum: identification untuk memperkenalkan objek dan description untuk menjelaskan ciri-cirinya. Biasanya menggunakan simple present, adjectives, dan detail yang membantu pembaca membayangkan objek."},
+ {keys:["recount text"],title:"Recount Text",body:"Recount text menceritakan kembali pengalaman atau peristiwa yang terjadi di masa lalu. Struktur umum: orientation (siapa, kapan, di mana), events (urutan kejadian), dan reorientation (penutup atau komentar, jika ada). Simple past sering digunakan karena peristiwanya telah terjadi."},
+ // IPA / Biology
+ {keys:["rantai makanan","jaring jaring makanan"],title:"Rantai dan Jaring-Jaring Makanan",body:"Rantai makanan menunjukkan perpindahan energi melalui hubungan makan-dimakan. Contoh: rumput → belalang → katak → ular → elang. Produsen membuat makanan sendiri, konsumen memperoleh energi dengan memakan organisme lain, dan pengurai menguraikan sisa makhluk hidup. Jaring-jaring makanan menghubungkan beberapa rantai makanan dalam ekosistem."},
+ {keys:["ekosistem","komponen biotik","komponen abiotik"],title:"Ekosistem",body:"Ekosistem adalah hubungan timbal balik antara makhluk hidup dan lingkungan fisiknya. Komponen biotik meliputi produsen, konsumen, dan pengurai. Komponen abiotik meliputi air, tanah, cahaya, udara, suhu, dan mineral. Perubahan satu komponen dapat memengaruhi keseimbangan ekosistem."},
+ {keys:["sistem pencernaan","pencernaan manusia"],title:"Sistem Pencernaan Manusia",body:"Sistem pencernaan mengolah makanan menjadi zat yang dapat diserap tubuh. Jalurnya meliputi mulut, kerongkongan, lambung, usus halus, usus besar, rektum, dan anus. Pencernaan mekanis memecah makanan secara fisik; pencernaan kimiawi menggunakan enzim. Sebagian besar penyerapan nutrisi berlangsung di usus halus."},
+ {keys:["sistem peredaran darah","peredaran darah manusia","sirkulasi darah"],title:"Sistem Peredaran Darah",body:"Sistem peredaran darah manusia terdiri atas jantung, darah, dan pembuluh darah. Jantung memompa darah; arteri membawa darah keluar dari jantung, vena membawa darah menuju jantung, dan kapiler menjadi tempat pertukaran zat. Peredaran darah manusia disebut tertutup, ganda, dan lengkap."},
+ {keys:["genetika","pewarisan sifat","hukum mendel"],title:"Genetika dan Pewarisan Sifat",body:"Genetika mempelajari pewarisan sifat dari induk kepada keturunannya. Gen adalah bagian DNA yang membawa informasi tertentu; alel merupakan variasi suatu gen. Genotipe adalah susunan genetik, sedangkan fenotipe adalah sifat yang tampak sebagai hasil interaksi gen dan lingkungan. Persilangan sederhana dapat dianalisis menggunakan diagram Punnett."},
+ {keys:["klasifikasi makhluk hidup","kingdom makhluk hidup"],title:"Klasifikasi Makhluk Hidup",body:"Klasifikasi mengelompokkan organisme berdasarkan persamaan dan perbedaan ciri agar mudah dipelajari. Dasar pengelompokan dapat berupa struktur sel, cara memperoleh makanan, reproduksi, dan hubungan kekerabatan. Tingkatan takson yang umum dipelajari antara lain kingdom, filum/divisio, kelas, ordo, famili, genus, dan spesies."},
+ // Physics
+ {keys:["gerak lurus beraturan","glb"],title:"Gerak Lurus Beraturan (GLB)",body:"GLB adalah gerak pada lintasan lurus dengan kecepatan tetap sehingga percepatan nol. Rumus jarak: s = v × t, dengan s dalam meter, v dalam m/s, dan t dalam sekon. Contoh: benda bergerak 4 m/s selama 5 sekon menempuh 20 meter."},
+ {keys:["gerak lurus berubah beraturan","glbb"],title:"Gerak Lurus Berubah Beraturan (GLBB)",body:"GLBB adalah gerak lurus dengan percepatan tetap. Rumus yang umum: v = v₀ + at dan s = v₀t + ½at². v₀ adalah kecepatan awal, v kecepatan akhir, a percepatan, t waktu, dan s perpindahan. Gunakan tanda positif atau negatif sesuai arah yang ditetapkan."},
+ {keys:["usaha dan energi","usaha fisika"],title:"Usaha dalam Fisika",body:"Dalam fisika, usaha terjadi ketika gaya menyebabkan perpindahan. Untuk gaya konstan searah perpindahan, W = F × s. Jika gaya membentuk sudut θ terhadap perpindahan, W = F × s × cos θ. Satuan usaha adalah joule (J). Jika tidak ada perpindahan, usaha oleh gaya tersebut bernilai nol."},
+ {keys:["daya listrik","daya"],title:"Daya",body:"Daya adalah laju melakukan usaha atau perubahan energi setiap satuan waktu. Rumus umum P = W/t atau P = E/t, dengan satuan watt. Pada rangkaian listrik, daya dapat dihitung dengan P = V × I, dengan V tegangan dan I arus."},
+ {keys:["hukum ohm","ohm"],title:"Hukum Ohm",body:"Hukum Ohm menyatakan bahwa pada kondisi fisik tertentu, tegangan V sebanding dengan arus I dan hambatan R. Rumus: V = I × R. Jika V = 12 volt dan R = 4 ohm, arus I = V/R = 3 ampere."},
+ {keys:["rangkaian seri","rangkaian paralel"],title:"Rangkaian Seri dan Paralel",body:"Pada rangkaian seri, komponen berada dalam satu jalur; arus sama pada setiap komponen dan hambatan total adalah jumlah hambatan. Pada rangkaian paralel, komponen memiliki cabang; tegangan pada setiap cabang sama, sedangkan arus terbagi. Hambatan ekuivalen paralel memenuhi 1/Rt = 1/R1 + 1/R2 + ..."},
+ {keys:["gelombang bunyi","bunyi"],title:"Gelombang Bunyi",body:"Bunyi adalah gelombang mekanik yang memerlukan medium untuk merambat. Bunyi tidak dapat merambat di ruang hampa. Frekuensi menentukan tinggi-rendah nada, amplitudo berkaitan dengan kuat-lemah bunyi, dan cepat rambat dipengaruhi medium serta kondisi lingkungannya."},
+ // Chemistry
+ {keys:["struktur atom","partikel penyusun atom"],title:"Struktur Atom",body:"Atom tersusun atas inti yang mengandung proton bermuatan positif dan neutron netral, serta elektron bermuatan negatif yang berada pada daerah di sekitar inti. Nomor atom menunjukkan jumlah proton. Pada atom netral, jumlah elektron sama dengan jumlah proton. Nomor massa adalah jumlah proton dan neutron."},
+ {keys:["tabel periodik","sistem periodik unsur"],title:"Tabel Periodik Unsur",body:"Tabel periodik menyusun unsur berdasarkan kenaikan nomor atom dan pola sifat kimianya. Baris disebut periode, sedangkan kolom disebut golongan. Unsur dalam satu golongan utama sering memiliki kemiripan sifat karena susunan elektron valensinya serupa."},
+ {keys:["persamaan reaksi kimia","menyetarakan reaksi","reaksi kimia"],title:"Persamaan Reaksi Kimia",body:"Persamaan reaksi menunjukkan pereaksi (reaktan) berubah menjadi produk. Persamaan harus disetarakan agar jumlah atom setiap unsur sama pada kedua ruas, sesuai hukum kekekalan massa. Penyetaraan dilakukan dengan mengubah koefisien di depan rumus, bukan mengubah indeks dalam rumus kimia."},
+ {keys:["mol","konsep mol"],title:"Konsep Mol",body:"Mol adalah satuan jumlah zat. Satu mol mengandung sekitar 6,022 × 10²³ partikel (konstanta Avogadro). Hubungan yang sering digunakan: n = m/M, dengan n jumlah mol, m massa dalam gram, dan M massa molar dalam g/mol. Untuk gas, larutan, atau jumlah partikel, gunakan hubungan yang sesuai dengan data soal."},
+ {keys:["larutan elektrolit","elektrolit"],title:"Larutan Elektrolit dan Nonelektrolit",body:"Larutan elektrolit dapat menghantarkan listrik karena mengandung ion yang bergerak bebas. Elektrolit kuat terionisasi hampir sempurna, elektrolit lemah terionisasi sebagian, sedangkan nonelektrolit tidak menghasilkan ion dalam jumlah berarti ketika dilarutkan. Contoh dan klasifikasi bergantung pada zat serta konsentrasinya."},
+ // Social studies / History / Geography / Economics / Sociology
+ {keys:["peristiwa sejarah","berpikir kronologis","kronologi sejarah"],title:"Konsep Waktu dalam Sejarah",body:"Sejarah mempelajari kehidupan manusia pada masa lalu berdasarkan sumber dan bukti. Berpikir kronologis menyusun peristiwa berdasarkan urutan waktu; periodisasi membagi masa menjadi beberapa periode; kausalitas mengkaji hubungan sebab-akibat; dan kesinambungan serta perubahan melihat hal yang tetap dan berubah dari waktu ke waktu."},
+ {keys:["kerajaan hindu buddha","hindu budha indonesia"],title:"Kerajaan Hindu-Buddha di Indonesia",body:"Kerajaan bercorak Hindu-Buddha berkembang di berbagai wilayah Nusantara dan meninggalkan peninggalan berupa prasasti, candi, karya sastra, serta tradisi. Contoh yang sering dipelajari antara lain Kutai, Tarumanegara, Sriwijaya, Mataram Kuno, Kediri, Singhasari, dan Majapahit. Setiap kerajaan memiliki periode, wilayah, tokoh, dan sumber sejarah yang perlu dibedakan."},
+ {keys:["kerajaan islam di indonesia","kesultanan islam"],title:"Kerajaan Islam di Indonesia",body:"Islam berkembang di Nusantara melalui jaringan perdagangan, pendidikan, perkawinan, dakwah, dan hubungan antardaerah. Kesultanan yang sering dipelajari antara lain Samudra Pasai, Aceh, Demak, Banten, Mataram Islam, Ternate, dan Tidore. Pelajari lokasi, tokoh, perkembangan ekonomi, budaya, dan sumber sejarah masing-masing."},
+ {keys:["revolusi industri"],title:"Revolusi Industri",body:"Revolusi Industri adalah perubahan besar dalam cara produksi, teknologi, transportasi, dan kehidupan sosial-ekonomi. Perubahan awal berkembang di Inggris dengan penggunaan mesin dan sistem pabrik, lalu menyebar ke wilayah lain. Dampaknya meliputi peningkatan produksi, urbanisasi, perubahan pola kerja, serta persoalan sosial dan lingkungan."},
+ {keys:["peta dan komponen peta","unsur peta","skala peta"],title:"Peta dan Unsurnya",body:"Peta adalah gambaran permukaan bumi pada bidang datar dengan skala tertentu. Unsur peta meliputi judul, skala, legenda, simbol, orientasi, garis astronomis atau koordinat, inset, sumber, dan tahun pembuatan. Skala menunjukkan perbandingan jarak pada peta dengan jarak sebenarnya."},
+ {keys:["siklus batuan","jenis batuan"],title:"Siklus dan Jenis Batuan",body:"Batuan dikelompokkan menjadi batuan beku, sedimen, dan metamorf. Batuan beku terbentuk dari pembekuan magma atau lava; sedimen dari pengendapan dan pemadatan material; metamorf dari perubahan batuan akibat suhu dan tekanan. Dalam siklus batuan, satu jenis batuan dapat berubah menjadi jenis lain melalui proses geologi."},
+ {keys:["cuaca dan iklim","perbedaan cuaca iklim"],title:"Cuaca dan Iklim",body:"Cuaca adalah keadaan atmosfer dalam waktu relatif singkat dan wilayah tertentu, sedangkan iklim adalah pola rata-rata cuaca dalam jangka panjang. Unsur yang diamati antara lain suhu, tekanan udara, kelembapan, angin, awan, dan curah hujan. Keduanya dipengaruhi letak geografis, ketinggian, laut, dan sirkulasi atmosfer."},
+ {keys:["siklus hidrologi","siklus air"],title:"Siklus Air",body:"Siklus air adalah peredaran air dari permukaan bumi ke atmosfer dan kembali lagi. Tahap pentingnya meliputi evaporasi (penguapan), transpirasi (penguapan dari tumbuhan), kondensasi (pembentukan awan), presipitasi (hujan), infiltrasi (peresapan), dan aliran permukaan. Energi matahari dan gravitasi menggerakkan siklus ini."},
+ {keys:["kelangkaan ekonomi","kebutuhan dan keinginan"],title:"Kelangkaan dan Kebutuhan",body:"Kelangkaan terjadi karena sumber daya terbatas sedangkan kebutuhan dan keinginan manusia beragam. Kelangkaan mendorong orang menentukan pilihan dan menanggung biaya peluang, yaitu nilai alternatif terbaik yang dilepaskan saat memilih sesuatu. Kebutuhan biasanya dibedakan menjadi primer, sekunder, dan tersier menurut konteks pembelajaran."},
+ {keys:["biaya peluang","opportunity cost"],title:"Biaya Peluang",body:"Biaya peluang adalah nilai dari alternatif terbaik yang dikorbankan ketika seseorang memilih satu pilihan. Contoh: seseorang memiliki waktu untuk belajar atau bekerja paruh waktu. Jika ia memilih belajar, biaya peluangnya adalah manfaat terbaik yang mungkin diperoleh dari pilihan bekerja yang dilepaskan."},
+ {keys:["fungsi uang","jenis uang"],title:"Uang dan Fungsinya",body:"Uang adalah alat yang diterima secara umum untuk mempermudah pertukaran. Fungsi utamanya meliputi alat tukar dan satuan hitung; fungsi lainnya mencakup penyimpan nilai dan alat pembayaran tertunda. Uang dapat berbentuk uang kartal, uang giral, dan bentuk pembayaran elektronik sesuai sistem yang berlaku."},
+ {keys:["pasar monopoli","jenis pasar","pasar persaingan sempurna"],title:"Jenis-Jenis Pasar",body:"Struktur pasar dibedakan berdasarkan jumlah penjual, sifat produk, hambatan masuk, dan kekuatan menentukan harga. Contohnya persaingan sempurna, monopoli, oligopoli, dan persaingan monopolistik. Setiap struktur memiliki ciri serta dampak berbeda bagi produsen dan konsumen."},
+ {keys:["sosialisasi","agen sosialisasi"],title:"Sosialisasi",body:"Sosialisasi adalah proses seseorang mempelajari nilai, norma, bahasa, dan pola perilaku masyarakat. Agen sosialisasi meliputi keluarga, sekolah, kelompok teman sebaya, media massa, dan lingkungan masyarakat. Proses ini berlangsung sepanjang kehidupan dan membantu pembentukan identitas sosial."},
+ {keys:["interaksi sosial","syarat interaksi sosial"],title:"Interaksi Sosial",body:"Interaksi sosial adalah hubungan timbal balik antara individu atau kelompok. Syarat utamanya adalah kontak sosial dan komunikasi. Bentuknya dapat berupa kerja sama, akomodasi, persaingan, konflik, dan bentuk hubungan lainnya. Konteks, norma, serta tujuan pihak yang terlibat memengaruhi proses interaksi."},
+ {keys:["kelompok sosial","kelompok primer sekunder"],title:"Kelompok Sosial",body:"Kelompok sosial adalah kumpulan orang yang berinteraksi dan memiliki hubungan atau kesadaran sebagai bagian dari kelompok. Kelompok primer biasanya memiliki hubungan dekat dan personal, seperti keluarga; kelompok sekunder lebih formal dan berorientasi tujuan, seperti organisasi atau kepanitiaan."},
+ {keys:["perubahan sosial","faktor perubahan sosial"],title:"Perubahan Sosial",body:"Perubahan sosial adalah perubahan pada pola hubungan, lembaga, nilai, norma, atau struktur masyarakat. Faktor pendorong dapat meliputi pendidikan, teknologi, kontak budaya, dan penemuan baru. Faktor penghambat dapat berupa prasangka terhadap hal baru, kepentingan yang sudah mapan, atau keterbatasan akses."},
+ // Arts, PJOK, Craft and Informatics
+ {keys:["unsur seni rupa","garis warna tekstur seni rupa"],title:"Unsur Seni Rupa",body:"Unsur seni rupa meliputi titik, garis, bidang, bentuk, ruang, warna, tekstur, dan gelap-terang. Unsur-unsur tersebut disusun untuk membentuk karya dua dimensi atau tiga dimensi. Makna dan kesan karya dipengaruhi cara seniman memilih serta mengolah unsur tersebut."},
+ {keys:["prinsip seni rupa","komposisi seni rupa"],title:"Prinsip Seni Rupa",body:"Prinsip seni rupa adalah pedoman menyusun unsur visual. Contohnya kesatuan, keseimbangan, irama, proporsi, penekanan, kontras, dan harmoni. Prinsip tersebut membantu karya terasa teratur, memiliki pusat perhatian, dan menyampaikan kesan tertentu."},
+ {keys:["tangga nada","notasi musik"],title:"Tangga Nada dan Notasi Musik",body:"Tangga nada adalah susunan nada dalam satu oktaf menurut pola interval tertentu. Tangga nada diatonis memiliki tujuh nada pokok dalam satu oktaf, sedangkan pentatonis menggunakan lima nada pokok. Notasi musik mencatat tinggi nada dan durasi bunyi, misalnya melalui not balok atau not angka."},
+ {keys:["unsur tari","unsur utama tari"],title:"Unsur Seni Tari",body:"Unsur utama tari meliputi wiraga (gerak tubuh), wirama (kesesuaian gerak dengan irama), dan wirasa (penghayatan atau ekspresi). Unsur pendukung dapat berupa tata rias, busana, properti, pola lantai, musik pengiring, dan tata panggung."},
+ {keys:["kebugaran jasmani","komponen kebugaran"],title:"Kebugaran Jasmani",body:"Kebugaran jasmani adalah kemampuan tubuh melakukan aktivitas sehari-hari tanpa kelelahan berlebihan dan masih memiliki cadangan energi. Komponen yang sering dipelajari meliputi daya tahan jantung-paru, kekuatan, daya tahan otot, kelenturan, kecepatan, kelincahan, keseimbangan, koordinasi, dan komposisi tubuh. Latihan perlu disesuaikan dengan usia, kondisi, dan dilakukan secara aman."},
+ {keys:["pemanasan sebelum olahraga","pendinginan olahraga"],title:"Pemanasan dan Pendinginan",body:"Pemanasan mempersiapkan tubuh sebelum aktivitas fisik melalui gerakan ringan dan dinamis secara bertahap. Pendinginan membantu tubuh kembali ke kondisi istirahat secara perlahan, misalnya dengan berjalan santai dan peregangan ringan. Sesuaikan gerakan dengan jenis olahraga dan hentikan aktivitas jika terasa nyeri atau tidak nyaman."},
+ {keys:["permainan bola besar","sepak bola","bola basket","bola voli"],title:"Permainan Bola Besar",body:"Permainan bola besar menggunakan bola berukuran relatif besar dan umumnya dimainkan secara beregu. Sepak bola menekankan penguasaan bola dengan kaki dan mencetak gol; bola basket menggunakan operan, dribel, dan tembakan ke ring; bola voli menggunakan sentuhan untuk mengirim bola melewati net. Setiap cabang memiliki aturan, teknik dasar, dan aspek keselamatan masing-masing."},
+ {keys:["permainan bola kecil","bulu tangkis","tenis meja"],title:"Permainan Bola Kecil",body:"Permainan bola kecil menggunakan bola atau kok berukuran relatif kecil serta alat pemukul atau raket pada beberapa cabang. Contohnya bulu tangkis, tenis meja, tenis, dan kasti. Materi dapat mencakup cara memegang alat, servis, pukulan, gerak kaki, aturan skor, dan sportivitas."},
+ {keys:["gizi seimbang","empat sehat lima sempurna","nutrisi"],title:"Gizi Seimbang",body:"Gizi seimbang berarti mengonsumsi makanan beragam dalam jumlah dan proporsi yang sesuai kebutuhan, disertai perilaku hidup bersih, aktivitas fisik, dan pemantauan berat badan secara sehat. Zat gizi meliputi karbohidrat, protein, lemak, vitamin, mineral, serat, dan air. Kebutuhan setiap orang dapat berbeda menurut usia, aktivitas, dan kondisi tubuh."},
+ {keys:["algoritma","berpikir komputasional"],title:"Algoritma dan Berpikir Komputasional",body:"Algoritma adalah urutan langkah logis, terstruktur, dan berhingga untuk menyelesaikan masalah. Berpikir komputasional meliputi dekomposisi (memecah masalah), pengenalan pola, abstraksi (memilih informasi penting), dan perancangan algoritma. Algoritma dapat ditulis sebagai pseudocode atau flowchart sebelum dibuat menjadi program."},
+ {keys:["variabel pemrograman","tipe data","variable programming"],title:"Variabel dan Tipe Data",body:"Variabel adalah nama untuk menyimpan nilai yang dapat digunakan atau diubah oleh program. Tipe data menentukan jenis nilai, misalnya integer untuk bilangan bulat, float untuk bilangan desimal, string untuk teks, dan boolean untuk benar/salah. Aturan penamaan variabel bergantung pada bahasa pemrograman."},
+ {keys:["perulangan pemrograman","looping","for loop","while loop"],title:"Perulangan dalam Pemrograman",body:"Perulangan menjalankan blok instruksi berulang kali. For loop sering digunakan ketika jumlah pengulangan diketahui atau saat menelusuri koleksi; while loop berjalan selama kondisi bernilai benar. Pastikan kondisi perulangan dapat berubah agar program tidak mengalami infinite loop."},
+ {keys:["percabangan pemrograman","if else","conditional programming"],title:"Percabangan if-else",body:"Percabangan memungkinkan program memilih tindakan berdasarkan kondisi. Bentuk umum: if (kondisi) jalankan instruksi A; else jalankan instruksi B. Kondisi dievaluasi menjadi benar atau salah. Percabangan dapat dibuat bertingkat atau menggunakan beberapa kondisi sesuai kebutuhan."},
+ {keys:["basis data","database","sql"],title:"Basis Data",body:"Basis data adalah kumpulan data yang disusun agar mudah disimpan, dicari, diperbarui, dan dikelola. Dalam basis data relasional, data disimpan dalam tabel yang terdiri dari baris dan kolom. Primary key mengidentifikasi baris secara unik, sedangkan foreign key menghubungkan tabel. SQL digunakan untuk mengelola dan mengambil data pada banyak sistem basis data relasional."},
+ {keys:["keamanan digital","keamanan siber","phishing"],title:"Keamanan Digital",body:"Keamanan digital melindungi perangkat, akun, dan informasi dari akses atau penyalahgunaan. Kebiasaan dasar meliputi memakai kata sandi unik dan kuat, mengaktifkan autentikasi multifaktor, memperbarui perangkat lunak, memeriksa tautan dan pengirim, serta tidak membagikan kode verifikasi. Phishing adalah upaya menipu pengguna agar memberikan data atau membuka tautan berbahaya."},
+ {keys:["html adalah","struktur html","tag html"],title:"Dasar HTML",body:"HTML (HyperText Markup Language) adalah bahasa markup untuk menyusun struktur halaman web. Dokumen umumnya memiliki deklarasi DOCTYPE, elemen html, head untuk metadata, dan body untuk konten yang ditampilkan. Elemen umum meliputi h1–h6 untuk judul, p untuk paragraf, a untuk tautan, img untuk gambar, dan button untuk tombol."},
+ {keys:["sistem komputer","hardware software brainware"],title:"Sistem Komputer",body:"Sistem komputer bekerja melalui kerja sama hardware, software, dan brainware. Hardware adalah komponen fisik seperti CPU, RAM, penyimpanan, dan perangkat input-output. Software adalah sistem operasi dan aplikasi. Brainware adalah manusia yang menggunakan, mengelola, atau mengembangkan sistem komputer."},
+];
+
+const subjectGuides = [
+ {label:"Pendidikan Agama dan Budi Pekerti",keys:["pendidikan agama","agama dan budi pekerti","budi pekerti","agama"],guide:"Membahas ajaran dan nilai agama yang dipelajari, ibadah atau praktik sesuai tradisi, akhlak, toleransi, tanggung jawab, dan penerapan nilai dalam kehidupan. Untuk materi yang berbeda antaragama, sebutkan agama atau buku/kelas yang digunakan.",examples:"akhlak terpuji • toleransi • nilai moral • materi ibadah sesuai agama yang dipelajari"},
+ {label:"Pendidikan Pancasila / PPKn",keys:["pendidikan pancasila","pancasila","ppkn","kewarganegaraan","pendidikan kewarganegaraan"],guide:"Membahas Pancasila, UUD 1945, hak dan kewajiban warga negara, norma, demokrasi, keberagaman, persatuan, musyawarah, serta kehidupan bernegara.",examples:"hak dan kewajiban • norma masyarakat • UUD 1945 • Bhinneka Tunggal Ika"},
+ {label:"Bahasa Indonesia",keys:["bahasa indonesia","b indonesia"],guide:"Membahas membaca, menulis, berbicara, menyimak, tata bahasa, ejaan, kosakata, paragraf, teks, sastra, puisi, dan analisis bacaan.",examples:"ide pokok • teks eksplanasi • teks persuasi • majas • unsur cerpen"},
+ {label:"Matematika",keys:["matematika","mtk"],guide:"Membahas bilangan, operasi hitung, pecahan, persentase, aljabar, persamaan, fungsi, geometri, pengukuran, statistika, dan peluang. Aku bisa membantu perhitungan serta menuliskan langkah pengerjaan.",examples:"persentase • persamaan linear • luas bangun • Pythagoras • mean median modus"},
+ {label:"Bahasa Inggris",keys:["bahasa inggris","english"],guide:"Membahas vocabulary, grammar, tenses, reading comprehension, writing, speaking, serta jenis teks seperti descriptive, recount, narrative, dan procedure.",examples:"simple present • passive voice • pronouns • descriptive text • recount text"},
+ {label:"Ilmu Pengetahuan Alam (IPA)",keys:["ilmu pengetahuan alam","ipa"],guide:"Membahas makhluk hidup, tubuh manusia, ekosistem, materi, energi, gaya, gerak, bumi, lingkungan, dan metode ilmiah. IPA dapat mencakup konsep Biologi, Fisika, dan Kimia dasar.",examples:"ekosistem • gaya dan gerak • energi • sistem tubuh • perubahan zat"},
+ {label:"Ilmu Pengetahuan Sosial (IPS)",keys:["ilmu pengetahuan sosial","ips"],guide:"Membahas manusia dan masyarakat, sejarah, geografi, kegiatan ekonomi, interaksi sosial, budaya, ruang, waktu, dan perubahan sosial.",examples:"interaksi sosial • kegiatan ekonomi • peta • sejarah Indonesia • perubahan sosial"},
+ {label:"Seni Budaya",keys:["seni budaya","seni rupa","seni musik","seni tari","seni teater"],guide:"Membahas seni rupa, musik, tari, teater, unsur dan prinsip karya, apresiasi, teknik, serta keberagaman seni daerah dan budaya.",examples:"unsur seni rupa • tangga nada • unsur tari • apresiasi karya"},
+ {label:"PJOK",keys:["pjok","pendidikan jasmani","olahraga dan kesehatan"],guide:"Membahas kebugaran jasmani, permainan olahraga, gerak dasar, atletik, senam, kesehatan, gizi, keselamatan, dan sportivitas. Aktivitas fisik harus disesuaikan dengan kemampuan dan dilakukan dengan aman.",examples:"kebugaran jasmani • pemanasan • sepak bola • bola voli • gizi seimbang"},
+ {label:"Prakarya / Informatika (TIK)",keys:["prakarya","informatika","tik","teknologi informasi","komputer"],guide:"Membahas keterampilan berkarya, bahan dan proses produksi, kewirausahaan dasar, komputer, algoritma, pemrograman, data, internet, serta keamanan digital.",examples:"algoritma • flowchart • HTML • basis data • keamanan digital"},
+ {label:"Biologi",keys:["biologi"],guide:"Membahas sel, jaringan, organ, sistem tubuh, keanekaragaman hayati, genetika, evolusi, ekologi, mikroorganisme, dan proses kehidupan.",examples:"organel sel • genetika • ekosistem • sistem pencernaan • klasifikasi makhluk hidup"},
+ {label:"Fisika",keys:["fisika"],guide:"Membahas besaran dan satuan, pengukuran, gerak, gaya, usaha, energi, suhu, kalor, gelombang, listrik, magnet, dan konsep alam kuantitatif.",examples:"GLB dan GLBB • hukum Newton • hukum Ohm • energi • gelombang"},
+ {label:"Kimia",keys:["kimia"],guide:"Membahas materi dan perubahannya, atom, unsur, senyawa, tabel periodik, ikatan kimia, reaksi, larutan, asam-basa, mol, dan stoikiometri.",examples:"struktur atom • ikatan kimia • persamaan reaksi • mol • asam dan basa"},
+ {label:"Sejarah",keys:["sejarah"],guide:"Membahas peristiwa masa lalu berdasarkan sumber, kronologi, sebab-akibat, tokoh, perubahan, kesinambungan, kerajaan, kolonialisme, pergerakan, dan sejarah dunia maupun Indonesia.",examples:"kerajaan Nusantara • proklamasi • kronologi • Revolusi Industri"},
+ {label:"Geografi",keys:["geografi"],guide:"Membahas gejala geosfer, peta, lokasi, wilayah, iklim, cuaca, batuan, tanah, air, kependudukan, sumber daya, serta hubungan manusia dan lingkungan.",examples:"skala peta • siklus air • cuaca dan iklim • jenis batuan"},
+ {label:"Ekonomi",keys:["ekonomi"],guide:"Membahas kebutuhan dan kelangkaan, pilihan, biaya peluang, produksi, distribusi, konsumsi, pasar, permintaan-penawaran, uang, inflasi, dan kebijakan ekonomi dasar.",examples:"biaya peluang • permintaan dan penawaran • inflasi • fungsi uang"},
+ {label:"Sosiologi",keys:["sosiologi"],guide:"Membahas individu dan masyarakat, interaksi, sosialisasi, nilai dan norma, kelompok sosial, lembaga sosial, stratifikasi, konflik, integrasi, dan perubahan sosial.",examples:"interaksi sosial • sosialisasi • kelompok sosial • perubahan sosial"}
+];
+
+function normText(s){return s.toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9\s+*/().=-]/g," ").replace(/\s+/g," ").trim();}
+function findTopic(x){
+ const all=[...extraStudyTopics,...studyTopics];
+ return all.find(t=>t.keys.some(k=>{const key=normText(k);return (" "+x+" ").includes(" "+key+" ");}));
+}
+function detectSubject(x){
+ const hit=subjectGuides.find(s=>s.keys.some(k=>{const key=normText(k);return (" "+x+" ").includes(" "+key+" ");}));
+ if(hit)return hit;
+ // A few common terms can identify the likely school subject when the subject name is omitted.
+ if(/\b(ekosistem|fotosintesis|sel|organel|genetika|pernapasan|pencernaan|peredaran darah)\b/.test(x))return subjectGuides.find(s=>s.label.includes("IPA"));
+ if(/\b(gaya|gerak|kecepatan|percepatan|energi|listrik|gelombang|newton|ohm)\b/.test(x))return subjectGuides.find(s=>s.label==="Fisika");
+ if(/\b(atom|molekul|ikatan kimia|reaksi kimia|asam basa|larutan|mol)\b/.test(x))return subjectGuides.find(s=>s.label==="Kimia");
+ if(/\b(peta|iklim|cuaca|batuan|geosfer|siklus air)\b/.test(x))return subjectGuides.find(s=>s.label==="Geografi");
+ if(/\b(inflasi|pasar|uang|produksi|konsumsi|permintaan|penawaran|kelangkaan)\b/.test(x))return subjectGuides.find(s=>s.label==="Ekonomi");
+ if(/\b(interaksi sosial|sosialisasi|norma|kelompok sosial|stratifikasi)\b/.test(x))return subjectGuides.find(s=>s.label==="Sosiologi");
+ return null;
+}
+function subjectOverview(subject){
+ return subject.label+"\n\n"+subject.guide+"\n\nTopik yang bisa kamu tanyakan, misalnya:\n• "+subject.examples.replace(/ • /g,"\n• ")+"\n\nKirim satu topik atau soal yang ingin dibahas. Aku akan menjelaskan konsep, istilah penting, contoh, dan langkah penyelesaian jika berupa soal.";
+}
+function mathAnswer(q){
+ const raw=q.replace(/,/g,".").replace(/\b(hitung|berapa hasil|hasil dari|berapa|nilai dari|tolong|kerjakan)\b/gi,"").replace(/[?=]/g," ").trim();
+ if(!/^[\d\s()+\-*/.×÷^]+$/.test(raw)||!/[+*/×÷^\-]/.test(raw))return null;
+ const expr=raw.replace(/×/g,"*").replace(/÷/g,"/").replace(/\^/g,"**");
+ if(!/^[\d\s()+\-*/.]+$/.test(expr)||expr.includes("** **"))return null;
+ try{const val=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(val))return "Perhitungan tidak valid. Periksa kembali pembagian dengan nol atau penulisan operasinya.";return "Hasil perhitungan: "+val+"\n\nLangkah: kerjakan operasi dalam tanda kurung terlebih dahulu, kemudian perkalian/pembagian, lalu penjumlahan/pengurangan.\n\nCatatan: untuk soal cerita atau persamaan, kirim teks lengkapnya agar aku bisa membantu menjelaskan prosesnya.";}catch(_){return null;}
+}
+// Percakapan ringan agar StudyMate terasa lebih ramah, bukan hanya menjawab kata kunci pelajaran.
+const studyMateConversation = { subject: null, topic: null };
+const STUDYMATE_CHAT_PREFIX = "studymate_chat_v2_";
+let loadedChatKey = "";
+function readStudentProfile(){
+ try{return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY)||"null")||{};}catch(_){return {};}
+}
+function learnerName(){
+ const u=readStudentProfile();
+ const raw=(u.nickname||u.name||u.email||"teman belajar").trim();
+ return raw.includes("@")?raw.split("@")[0]:raw.split(/\s+/)[0];
+}
+function studentProfileSummary(){
+ const u=readStudentProfile(),name=u.nickname||u.name||"belum diatur";
+ const facts=["Nama panggilan: "+name];
+ if(u.school)facts.push("Sekolah/kampus: "+u.school);
+ if(u.grade)facts.push("Kelas/tingkat: "+u.grade);
+ if(u.focus)facts.push("Fokus belajar: "+u.focus);
+ if(u.preferredSubject)facts.push("Pelajaran favorit: "+u.preferredSubject);
+ if(u.goal)facts.push("Target belajar harian: "+u.goal);
+ return facts.join("\n");
+}
+function welcomeForStudent(){
+ const u=readStudentProfile(),name=learnerName();
+ let msg="Hai, "+name+"! 👋 Aku StudyMate, teman belajar offline-mu. Aku bisa membantu 17 mata pelajaran, mengingat konteks obrolan di browser ini, dan memberi tahu kalau ada kemungkinan typo.";
+ const detail=[];
+ if(u.grade)detail.push("kelas/tingkat "+u.grade);
+ if(u.focus)detail.push("fokus belajar "+u.focus);
+ if(u.preferredSubject)detail.push("tertarik pada "+u.preferredSubject);
+ if(detail.length)msg+="\n\nAku juga akan menyesuaikan penjelasan dengan "+detail.join(", ")+".";
+ msg+="\n\nMau mulai dari pelajaran apa hari ini?";
+ return msg;
+}
+function chatStorageKey(){
+ const u=readStudentProfile();
+ const identity=(u.email||u.name||"guest").toLowerCase();
+ return STUDYMATE_CHAT_PREFIX+encodeURIComponent(identity);
+}
+function persistStudyChat(){
+ try{
+  const log=document.getElementById("chat-log");
+  const messages=[...log.querySelectorAll(".chat-bubble.user,.chat-bubble.bot")].map(b=>({who:b.classList.contains("user")?"user":"bot",text:b.textContent})).slice(-60);
+  localStorage.setItem(chatStorageKey(),JSON.stringify({messages,topicTitle:studyMateConversation.topic?.title||"",subjectLabel:studyMateConversation.subject?.label||""}));
+ }catch(_){/* Browser storage may be unavailable or full. */}
+}
+function loadStudyChat(){
+ const key=chatStorageKey(),log=document.getElementById("chat-log");
+ if(loadedChatKey===key && log.children.length)return;
+ loadedChatKey=key;log.innerHTML="";
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||"null");}catch(_){saved=null;}
+ if(saved&&Array.isArray(saved.messages)&&saved.messages.length){
+  saved.messages.slice(-60).forEach(m=>{if(m&&typeof m.text==="string"&&(m.who==="user"||m.who==="bot"))addChatBubble(m.text,m.who,false);});
+  const all=[...extraStudyTopics,...studyTopics];
+  studyMateConversation.topic=all.find(t=>t.title===saved.topicTitle)||null;
+  studyMateConversation.subject=subjectGuides.find(t=>t.label===saved.subjectLabel)||null;
+ }else{
+  studyMateConversation.topic=null;studyMateConversation.subject=null;
+  addChatBubble(welcomeForStudent(),"bot",false);
+ }
+}
+function clearStudyChat(){
+ const log=document.getElementById("chat-log");log.innerHTML="";
+ studyMateConversation.topic=null;studyMateConversation.subject=null;
+ try{localStorage.removeItem(chatStorageKey());}catch(_){}
+ loadedChatKey=chatStorageKey();
+ addChatBubble("Percakapan sebelumnya sudah dihapus. Hai, "+learnerName()+"! Kita mulai obrolan baru. Mau belajar apa hari ini?","bot",false);
+ persistStudyChat();
+}
+function updateStudentFromMessage(raw){
+ const u=readStudentProfile();if(!u.email)return null;
+ let changed=[];
+ const nameMatch=raw.match(/^(panggil aku|panggil saya|nama aku|nama saya|namaku)\s+([\p{L}][\p{L}.'-]*(?:\s+[\p{L}][\p{L}.'-]*){0,2})\s*[!.]?$/iu);
+ if(nameMatch){
+  const given=nameMatch[2].trim();
+  if(nameMatch[1].toLowerCase().startsWith("panggil"))u.nickname=given;else u.name=given;
+  changed.push("nama panggilanmu sekarang "+given);
+ }
+ const gradeMatch=raw.match(/\b(?:aku|saya)\s+(?:sekarang\s+)?(?:kelas|tingkat)\s+([0-9]{1,2}(?:\s*[A-Za-z]{1,5})?|[XVI]{1,3}(?:\s*[A-Za-z]{1,5})?)/i);
+ if(gradeMatch){u.grade=gradeMatch[1].trim();changed.push("kelas/tingkatmu "+u.grade);}
+ const favMatch=raw.match(/\b(?:aku|saya)\s+(?:paling\s+)?suka\s+([\p{L}][\p{L}\s/-]{2,35})/iu);
+ if(favMatch){
+  const probable=favMatch[1].trim().replace(/[.!?,].*$/,'');
+  const detected=detectSubject(normText(probable));
+  if(detected){u.preferredSubject=detected.label;changed.push("pelajaran yang kamu sukai "+detected.label);}
+ }
+ if(!changed.length)return null;
+ try{localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(u));}catch(_){}
+ cacheLocalUser(u);
+ showApp(u);
+ return "Siap, aku simpan di profil StudyMate pada browser ini: "+changed.join("; ")+". Terima kasih sudah mengenalkan diri! 😊";
+}
+function levenshteinDistance(a,b){
+ const row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  let prev=row[0];row[0]=i;
+  for(let j=1;j<=b.length;j++){
+   const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=old;
+  }
+ }
+ return row[b.length];
+}
+const TYPO_IGNORE=new Set(["jelaskan","pengertian","materi","tentang","tolong","dong","contoh","soalnya","soal","buatkan","berapa","apakah","bagaimana","mengapa","kenapa","adalah","untuk","dengan","saya","aku","kamu","yang","dari","pada","dalam","bisa","minta","kasih","tolong","ringkas","rangkuman","latihan","hitung","hitunglah","jawaban","jawab","kerjakan","pelajaran","sekolah","belajar","please"]);
+function typoMatch(question){
+ const all=[...extraStudyTopics,...studyTopics],catalog=[];
+ all.forEach(topic=>topic.keys.forEach(key=>key.split(/\s+/).forEach(word=>{word=normText(word);if(word.length>=5)catalog.push({word,topic,subject:null,label:topic.title});})));
+ subjectGuides.forEach(subject=>subject.keys.forEach(key=>key.split(/\s+/).forEach(word=>{word=normText(word);if(word.length>=5)catalog.push({word,topic:null,subject,label:subject.label});})));
+ const tokens=[...new Set(normText(question).split(" "))].filter(t=>t.length>=5&&!TYPO_IGNORE.has(t));
+ const found=[];
+ tokens.forEach(token=>{
+  let best=null;
+  catalog.forEach(entry=>{
+   if(entry.word===token||Math.abs(entry.word.length-token.length)>2)return;
+   const distance=levenshteinDistance(token,entry.word);
+   const maxDistance=token.length>=9?2:1;
+   const similarity=1-distance/Math.max(token.length,entry.word.length);
+   if(distance<=maxDistance&&similarity>=0.78&&(!best||distance<best.distance||distance===best.distance&&similarity>best.similarity))best={...entry,token,distance,similarity};
+  });
+  if(best)found.push(best);
+ });
+ found.sort((a,b)=>a.distance-b.distance||b.similarity-a.similarity);
+ if(!found.length)return null;
+ const best=found[0];
+ const alternatives=found.filter(x=>x.distance===best.distance&&x.label!==best.label);
+ if(alternatives.length)return null;
+ return best;
+}
+function typoClarification(question){
+ const match=typoMatch(question);
+ if(!match)return "Aku belum bisa memastikan maksud pertanyaanmu. Mungkin ada typo atau konteksnya belum cukup. Coba periksa lagi penulisan istilahnya, lalu kirim ulang pertanyaan dengan nama mata pelajaran dan topiknya. Kamu juga bisa menulis soalnya secara lengkap agar aku tidak salah menafsirkan.";
+ if(match.topic){
+  studyMateConversation.topic=match.topic;
+  const subj=detectSubject(normText(match.topic.title));if(subj)studyMateConversation.subject=subj;
+  return "Sepertinya ada kemungkinan typo. Apakah kata \""+match.token+"\" yang kamu tulis maksudnya \""+match.word+"\" ("+match.label+")?\n\nKalau iya, ini penjelasannya:\n"+match.topic.body+"\n\nKalau bukan, balas \"bukan\" atau tulis ulang pertanyaanmu, ya.";
+ }
+ if(match.subject){
+  studyMateConversation.subject=match.subject;
+  return "Sepertinya ada kemungkinan typo. Apakah kata \""+match.token+"\" maksudnya mata pelajaran \""+match.subject.label+"\"?\n\n"+subjectOverview(match.subject)+"\n\nKalau bukan, koreksi penulisannya atau kirim pertanyaan lengkapnya, ya.";
+ }
+ return "Aku belum yakin dengan istilah \""+match.token+"\". Apakah ada kemungkinan typo? Coba periksa penulisannya atau kirim konteks pelajaran yang dimaksud.";
+}
+function randomReply(options){return options[Math.floor(Math.random()*options.length)];}
+function friendlyConversationReply(q){
+ if(/^(hai|halo|hello|hi|hey|pagi|selamat pagi|siang|selamat siang|sore|selamat sore|malam|selamat malam|assalamualaikum|assalamu alaikum)(\b|$)/.test(q)){
+  return randomReply([
+   "Halo juga! 👋 Senang kamu datang. Hari ini mau belajar apa?",
+   "Hai! Selamat datang kembali di StudyMate. Ada materi atau tugas yang ingin kita bahas?",
+   "Halo! Semoga harimu menyenangkan. Mau mulai belajar dari pelajaran apa?"
+  ]);
+ }
+ if(/^(sama[- ]sama|samasama)(\b|$)/.test(q)){
+  return "Hehe, iya! 😊 Kita saling membantu. Kalau ada pelajaran atau soal lain, bilang saja, ya.";
+ }
+ if(/\b(terima kasih|terimakasih|makasih|makasi|thanks|thank you|trims|tengkyu)\b/.test(q)){
+  return randomReply([
+   "Sama-sama! 😊 Senang bisa membantu. Kalau masih ada yang membingungkan, tanya lagi saja, ya.",
+   "Dengan senang hati! Semangat belajarnya. Aku siap membantu kalau ada materi atau soal berikutnya.",
+   "Sama-sama! Semoga sekarang materinya lebih jelas. Mau lanjut ke soal berikutnya atau istirahat dulu?"
+  ]);
+ }
+ if(/^(apa kabar|gimana kabar|bagaimana kabar|how are you)(\b|$)/.test(q)){
+  return "Aku baik dan siap menemanimu belajar! 😊 Bagaimana kabarmu? Ada pelajaran yang ingin dipelajari hari ini?";
+ }
+ if(/\b(siapa kamu|kamu siapa|apa itu studymate|nama kamu siapa)\b/.test(q)){
+  return "Aku StudyMate, teman belajar offline-mu. Aku dirancang untuk membantu 17 mata pelajaran umum dan peminatan, menjelaskan materi, membantu memahami soal, serta memberi ide rangkuman dan latihan. Kamu bisa ngobrol denganku dengan santai, lalu mulai belajar kapan saja.";
+ }
+ if(/\b(bisa bantu|tolong bantu|minta bantuan|boleh tanya|aku mau tanya|ada pertanyaan)\b/.test(q)){
+  return "Tentu, dengan senang hati! 😊 Ceritakan saja yang ingin kamu tanyakan. Untuk pelajaran, sebutkan mata pelajaran dan topiknya supaya aku bisa mengarahkan jawaban dengan tepat.";
+ }
+ if(/\b(maaf|sorry|permisi)\b/.test(q)){
+  return randomReply([
+   "Tidak apa-apa, santai saja! 😊 Kita bisa lanjut kapan pun kamu siap.",
+   "Tidak perlu khawatir. Silakan lanjutkan pertanyaanmu, aku siap membantu.",
+   "Tidak masalah! Ada yang ingin kamu tanyakan atau perbaiki?"
+  ]);
+ }
+ if(/\b(selamat tinggal|sampai jumpa|dadah|bye|goodbye|see you)\b/.test(q)){
+  return randomReply([
+   "Sampai jumpa! Terima kasih sudah belajar bersama StudyMate. Semangat terus! 👋",
+   "Dadah! Jangan lupa istirahat juga. Sampai ketemu di sesi belajar berikutnya!",
+   "Sampai nanti! Semoga kegiatanmu lancar."
+  ]);
+ }
+ if(/\b(kamu hebat|kamu pintar|bagus sekali|keren|mantap|terbaik)\b/.test(q)){
+  return "Terima kasih! 😊 Aku senang kalau bisa membantu. Yang paling penting, kamu juga hebat karena terus mau belajar dan bertanya!";
+ }
+ if(/\b(aku capek|aku lelah|pusing|bingung banget|susah banget|sulit sekali|menyerah)\b/.test(q)){
+  const context=studyMateConversation.topic ? " Kita bisa mengulang materi "+studyMateConversation.topic.title+" dari bagian paling dasar." : studyMateConversation.subject ? " Kita bisa pelajari "+studyMateConversation.subject.label+" sedikit demi sedikit." : " Kita bisa mulai dari satu materi kecil saja.";
+  return "Tidak apa-apa kalau terasa sulit. Belajar memang membutuhkan proses. Coba tarik napas, istirahat sebentar, lalu kita pecah materinya menjadi langkah-langkah kecil."+context+" Kamu tidak harus memahami semuanya sekaligus.";
+ }
+ if(/\b(aku belum paham|belum ngerti|masih bingung|tidak mengerti|nggak ngerti|gak ngerti|kurang paham|jelaskan lagi|ulang lagi|lebih sederhana|bahasa yang mudah|pelan pelan)\b/.test(q)){
+  if(studyMateConversation.topic){
+   return "Tidak masalah, kita pelan-pelan, ya. 😊 Kita sedang membahas "+studyMateConversation.topic.title+".\n\n"+studyMateConversation.topic.body+"\n\nBagian mana yang masih membingungkan? Sebutkan satu bagian saja, nanti kita bahas lebih terarah.";
+  }
+  if(studyMateConversation.subject){
+   return "Tidak masalah, kita pelan-pelan, ya. 😊 Kita sedang membahas "+studyMateConversation.subject.label+".\n\n"+studyMateConversation.subject.guide+"\n\nCoba sebutkan istilah atau bagian yang belum kamu pahami.";
+  }
+  return "Tidak apa-apa. Kita bisa mulai dari dasar dan membahasnya satu per satu. Kirimkan nama pelajaran, topik, atau bagian soal yang membuatmu bingung.";
+ }
+ if(/^(oke|ok|okay|baik|sip|siap|mengerti|paham|iya|ya|betul|benar|noted)(\b|$)/.test(q)){
+  return randomReply([
+   "Oke, mantap! 😊 Kalau sudah siap, kita bisa lanjut ke materi atau soal berikutnya.",
+   "Sip! Semangat terus belajarnya. Ada hal lain yang ingin kamu bahas?",
+   "Baik! Kalau nanti ada yang membingungkan, kamu boleh minta penjelasan ulang kapan saja."
+  ]);
+ }
+ if(/\b(rangkuman dong|rangkum dong|ringkas dong)\b/.test(q) && studyMateConversation.topic){
+  return "RANGKUMAN — "+studyMateConversation.topic.title+"\n\n"+studyMateConversation.topic.body+"\n\nInti materi: pahami pengertian dan gagasan utamanya, lalu coba jelaskan kembali dengan kata-katamu sendiri.";
+ }
+ if(/\b(latihan soal dong|buatkan latihan|kasih latihan|kuis dong)\b/.test(q) && studyMateConversation.topic){
+  return "LATIHAN SINGKAT — "+studyMateConversation.topic.title+"\n\nPertanyaan: Jelaskan inti materi "+studyMateConversation.topic.title+" dengan bahasamu sendiri dan berikan satu contoh penerapannya.\n\nPanduan belajar: "+studyMateConversation.topic.body+"\n\nKirim jawabanmu, nanti aku bantu meninjau dan memberi masukan.";
+ }
+ if(/\b(contoh dong|kasih contoh|contohnya|contoh penerapan)\b/.test(q) && studyMateConversation.topic){
+  return "Boleh! Kita masih membahas "+studyMateConversation.topic.title+". Kamu ingin contoh yang sederhana, contoh soal beserta langkah jawabannya, atau contoh penerapan dalam kehidupan sehari-hari?";
+ }
+ if(/\b(semangat|doakan aku|wish me luck)\b/.test(q)){
+  return "Semangat! 💪 Kamu tidak harus langsung bisa semuanya. Fokus pada satu langkah kecil, terus berusaha, dan beri waktu untuk dirimu belajar.";
+ }
+ if(/\b(lucu|buat lelucon|cerita lucu|jokes|tebak tebakan)\b/.test(q)){
+  return "Siap, satu tebak-tebakan ringan: Kenapa buku matematika terlihat sedih? Karena punya banyak masalah! 😄 Sekarang, mau lanjut belajar?";
+ }
+ return null;
+}
+
+function tutorReply(question){
+ const q=normText(question);
+ if(!q)return "Tulis pertanyaan atau materi yang ingin kamu pelajari.";
+ const updatedProfile=updateStudentFromMessage(String(question).trim());
+ if(updatedProfile)return updatedProfile;
+ if(/^(siapa aku|aku siapa|kamu ingat aku|ingat aku|apa yang kamu ingat tentang aku|apa kamu tahu namaku|kamu tahu namaku|profilku)$/i.test(q)){
+  const u=readStudentProfile();
+  return "Tentu, "+learnerName()+"! Ini yang aku ketahui dari profil dan hal yang kamu bagikan:\n"+studentProfileSummary()+"\n\nInformasi ini tersimpan secara lokal di browser pada perangkat ini. Kamu bisa mengubahnya melalui menu Profil belajar.";
+ }
+ if(/^(hapus|lupakan) (semua )?(ingatan|memori|memory)(ku)?$/i.test(q)){
+  return "Untuk menghapus riwayat obrolan, gunakan tombol Hapus percakapan di bagian atas chat. Detail profil seperti nama, kelas, dan fokus belajar dapat kamu ubah atau kosongkan melalui menu Profil belajar.";
+ }
+ const friendlyReply=friendlyConversationReply(q);
+ if(friendlyReply){
+  if(/^(hai|halo|hello|hi|hey|pagi|selamat pagi|siang|selamat siang|sore|selamat sore|malam|selamat malam|assalamualaikum|assalamu alaikum)(\b|$)/.test(q))return "Halo, "+learnerName()+"! 👋 Senang bertemu lagi. Mau belajar apa hari ini?";
+  return friendlyReply;
+ }
+ if(/^(hai|halo|hello|hi|pagi|siang|malam|assalamualaikum)\b/.test(q))return "Halo, "+learnerName()+"! Mau belajar apa hari ini? Aku mendukung 17 mata pelajaran umum dan peminatan.";
+ if(/\b(terima kasih|makasih|thanks)\b/.test(q))return "Sama-sama! Semoga penjelasannya membantu. Kamu boleh bertanya lagi atau meminta contoh soal, latihan, maupun rangkuman.";
+ if(/\b(jadwal|malas|fokus|motivasi|cara belajar)\b/.test(q))return "Coba gunakan langkah belajar sederhana:\n1. Tentukan satu materi atau tugas yang ingin diselesaikan.\n2. Pecah menjadi bagian kecil.\n3. Belajar fokus selama 25 menit.\n4. Istirahat 5 menit.\n5. Ulangi dan catat bagian yang belum dipahami.\n\nKalau kamu kirim daftar tugas dan tenggatnya, aku bisa bantu menyusun urutan prioritas.";
+ if(/\b(siapa kamu|kamu siapa|apa itu studymate)\b/.test(q))return "Aku StudyMate, asisten belajar offline yang berjalan langsung di file HTML ini. Aku mencakup mata pelajaran umum dan peminatan: Agama dan Budi Pekerti, Pancasila/PPKn, Bahasa Indonesia, Matematika, Bahasa Inggris, IPA, IPS, Seni Budaya, PJOK, Prakarya/Informatika, Biologi, Fisika, Kimia, Sejarah, Geografi, Ekonomi, dan Sosiologi. Aku dapat menjelaskan konsep, memberi contoh, membantu perhitungan, dan membahas materi yang kamu kirim.";
+ const topic=findTopic(q);
+ if(topic){
+   studyMateConversation.topic=topic;
+   const matchedSubject=detectSubject(q);if(matchedSubject)studyMateConversation.subject=matchedSubject;
+   const action=/\b(contoh soal|latihan soal|buat soal|quiz|kuis)\b/.test(q);
+   const summary=/\b(rangkum|rangkuman|ringkas|kesimpulan)\b/.test(q);
+   if(summary)return "RANGKUMAN — "+topic.title+"\n\n"+topic.body+"\n\nKata kunci: pahami pengertian, ciri atau unsur utama, serta contoh penerapannya.";
+   if(action)return "LATIHAN SINGKAT — "+topic.title+"\n\nPertanyaan: Jelaskan dengan bahasamu sendiri konsep utama dari materi ini dan berikan satu contoh penerapannya.\n\nPanduan jawaban: " + topic.body + "\n\nCoba jawab dahulu, lalu kirim jawabanmu. Aku bisa membantu memeriksa dan menjelaskan bagian yang perlu diperbaiki.";
+   return topic.title+"\n\n"+topic.body+"\n\nMau aku bantu dengan rangkuman, contoh soal, atau penjelasan yang lebih sederhana tentang materi ini?";
+ }
+ const calc=mathAnswer(question);if(calc)return calc;
+ const subject=detectSubject(q);
+ if(subject){
+   studyMateConversation.subject=subject;
+   if(/\b(rangkum|rangkuman|ringkas)\b/.test(q))return "Untuk membuat rangkuman "+subject.label+", kirimkan teks, foto materi, atau nama bab yang sedang dipelajari. Aku akan menyusunnya menjadi pengertian, poin utama, istilah penting, dan contoh berdasarkan materi yang kamu berikan.\n\n"+subject.guide;
+   if(/\b(contoh soal|latihan soal|buat soal|quiz|kuis)\b/.test(q))return "Aku bisa membantu membuat latihan untuk "+subject.label+". Pilih satu bab atau topik agar soalnya tepat. Cakupan pelajaran: "+subject.guide+"\n\nContoh topik: "+subject.examples+".";
+   return subjectOverview(subject);
+ }
+ if(/\b(rumus|formula)\b/.test(q))return "Aku bisa bantu memilih dan menjelaskan rumus. Sebutkan mata pelajaran serta topiknya, misalnya: Matematika — luas segitiga, Fisika — kecepatan, atau Kimia — molaritas.";
+ if(/\b(rangkum|rangkuman|ringkas)\b/.test(q))return "Bisa. Tempelkan teks atau materi pelajaran yang ingin dirangkum. Aku akan menyusunnya menjadi poin-poin utama, istilah penting, dan contoh berdasarkan materi yang kamu kirim.";
+ if(/\b(soal|jawab|kerjakan|selesaikan|nomor)\b/.test(q))return "Aku siap membantu membahas soal. Sebutkan mata pelajaran lalu kirimkan soal lengkapnya, termasuk pilihan jawaban atau teks bacaan jika ada. Aku akan menguraikan informasi yang diketahui, konsep atau rumus yang digunakan, langkah pengerjaan, dan jawaban.";
+ if(/\b(cuaca|pacar|film|game|resep|politik|berita|harga|belanja)\b/.test(q))return "Aku dirancang khusus untuk kegiatan belajar dan mata pelajaran sekolah, jadi aku tidak membahas topik umum di luar pembelajaran. Coba tanyakan salah satu pelajaran StudyMate atau kirimkan soal yang sedang kamu kerjakan.";
+ return typoClarification(q);
+}
+function addChatBubble(text,who,save=true){
+ const log=document.getElementById("chat-log"),bubble=document.createElement("div");
+ bubble.className="chat-bubble "+who;bubble.textContent=text;log.appendChild(bubble);log.scrollTop=log.scrollHeight;
+ if(save)persistStudyChat();
 }
 document.getElementById("chat-form").addEventListener("submit",e=>{
- e.preventDefault();
- const input=document.getElementById("chat-input"),q=input.value.trim();if(!q)return;
- const log=document.getElementById("chat-log");
- const user=document.createElement("div");user.className="chat-bubble user";user.textContent=q;log.appendChild(user);
- const bot=document.createElement("div");bot.className="chat-bubble bot";bot.textContent=tutorReply(q);log.appendChild(bot);
- input.value="";log.scrollTop=log.scrollHeight;
+ e.preventDefault();const input=document.getElementById("chat-input"),q=input.value.trim();if(!q)return;
+ addChatBubble(q,"user");input.value="";
+ const send=document.querySelector('#chat-form button[type="submit"]');if(send){send.disabled=true;send.textContent="Menjawab…";}
+ window.setTimeout(()=>{
+  const answer=tutorReply(q);addChatBubble(answer,"bot");
+  if(send){send.disabled=false;send.textContent="Kirim";}
+ },180);
 });
-
+document.getElementById("assistant-profile-btn").addEventListener("click",()=>{closeModal("assistant-modal");setView("profile");});
+document.getElementById("assistant-clear-btn").addEventListener("click",()=>clearStudyChat());
 // Browser notifications for upcoming due dates. Notifications can only be shown
 // after permission is granted and while this page is open.
 const REMINDER_KEY="studymate_reminder_sent";
