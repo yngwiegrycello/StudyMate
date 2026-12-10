@@ -568,6 +568,34 @@ button, input, select {
 }
 @media(prefers-reduced-motion:reduce){.sm-loader-track span{animation:none}}
 
+
+/* ===== StudyMate tools: Eisenhower Matrix, Smart Study Tools, video library ===== */
+.matrix-heading{margin:21px 0 12px}.matrix-heading h2,.task-list-heading h2{font:700 16px "Space Grotesk";color:#17336e;margin:0 0 5px}.matrix-heading .muted{margin:0}.eisenhower-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.matrix-quadrant{min-width:0;border:1px solid #e8edf7;border-radius:12px;padding:13px;background:#fbfcff}.matrix-quadrant.q1{border-top:3px solid #ef8a72}.matrix-quadrant.q2{border-top:3px solid #4d83ed}.matrix-quadrant.q3{border-top:3px solid #e5ae51}.matrix-quadrant.q4{border-top:3px solid #9a8ad9}
+.matrix-q-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:10px}.matrix-q-head strong{font:700 12px "Space Grotesk";color:#203a70;display:block}.matrix-q-head small{font-size:9px;color:#8b99b2;display:block;margin-top:4px;line-height:1.4}.matrix-count{flex:none;border-radius:20px;padding:4px 7px;background:#eef2fa;color:#6f80a0;font-size:9px;font-weight:800}.matrix-items{display:grid;gap:7px}.matrix-task{background:#fff;border:1px solid #edf0f7;border-radius:9px;padding:9px;min-width:0}.matrix-task-top{display:flex;align-items:flex-start;gap:7px}.matrix-task-top .task-check{width:19px;height:19px;border-radius:5px}.matrix-task-top strong{font-size:10px;line-height:1.45;flex:1;min-width:0;overflow-wrap:anywhere}.matrix-task>small{display:block;color:#93a0b6;font-size:9px;margin:5px 0 8px 26px}.matrix-task-bottom{display:flex;align-items:center;gap:6px;margin-left:25px}.matrix-move{min-width:0;flex:1;border:1px solid #e5eaf3;border-radius:6px;padding:6px 5px;background:#fbfcff;color:#697b9c;font-size:9px}.matrix-task .mini-action{width:27px;height:27px;flex:none}.matrix-empty{font-size:9px;color:#a1acc0;padding:7px 3px}
+.task-list-heading{border-top:1px solid #edf0f7;padding-top:18px;margin-top:8px}.task-list-heading .eyebrow{margin-bottom:5px}
+.video-search-panel{margin-bottom:14px}.video-search-label{display:block;font-size:10px;color:#596b8d;font-weight:700;margin:10px 0 7px}.video-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.video-search-row input{width:100%;min-width:0;border:1px solid #dfe6f2;border-radius:8px;padding:11px 12px;font-size:11px;color:#1b315e;outline:none}.video-search-row input:focus{border-color:#8ba8ff;box-shadow:0 0 0 3px #245cf414}.video-search-row button{white-space:nowrap}.platform-search-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;padding:11px 14px;color:#fff;font-size:10px;font-weight:800;box-shadow:0 5px 13px #172b5518;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}.platform-search-btn:hover{transform:translateY(-1px);filter:brightness(.95);box-shadow:0 8px 18px #172b5525}.platform-search-btn:active{transform:translateY(0) scale(.985)}.platform-search-btn:focus-visible{outline:3px solid #8ba8ff;outline-offset:3px}.youtube-search-btn{background:#ff0033}.tiktok-search-btn{background:#111}.platform-brand-icon{width:19px;height:19px;flex:none;display:block}.tiktok-brand-icon{width:20px;height:20px}.saved-videos-list{display:grid;gap:9px}.saved-video-card{border:1px solid #edf0f7;border-radius:9px;padding:13px}.saved-video-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.saved-video-card strong{display:block;font-size:11px;color:#203a70;overflow-wrap:anywhere}.saved-video-card small{display:block;color:#92a0b7;font-size:9px;margin-top:4px}.video-platform-tag{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:5px 8px;border-radius:20px;background:#edf2ff;color:#4269ba;font-size:8px;font-weight:800}.video-platform-tag.youtube{background:#fff0f2;color:#e0002b}.video-platform-tag.tiktok{background:#171717;color:#fff}.video-mini-brand{width:13px;height:13px;display:block;flex:none}.saved-video-card p{font-size:9px;color:#8290aa;line-height:1.5;margin:8px 0}.saved-video-actions{display:flex;gap:8px;align-items:center;margin-top:10px}.saved-video-actions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:9px;color:#245cf4;text-decoration:none;font-weight:700;border:1px solid #dce4f3;border-radius:7px;padding:8px 10px}.saved-video-actions a:hover{border-color:#9db5fa;background:#f7f9ff}.saved-video-actions a.youtube{background:#ff0033;border-color:#ff0033;color:#fff}.saved-video-actions a.tiktok{background:#111;border-color:#111;color:#fff}.saved-video-actions a.youtube:hover,.saved-video-actions a.tiktok:hover{filter:brightness(.92);background:initial}.saved-video-actions a.youtube:hover{background:#e6002e}.saved-video-actions a.tiktok:hover{background:#292929}.saved-video-actions button{font-size:9px;padding:7px 9px}.video-library-empty{font-size:10px;color:#9aa6bb;text-align:center;padding:22px 8px}
+@media(max-width:700px){.eisenhower-grid{grid-template-columns:1fr;gap:9px}.matrix-quadrant{padding:11px}.video-search-row{grid-template-columns:1fr 1fr}.video-search-row input{grid-column:1/-1}.video-search-row button{width:100%;font-size:9px;padding:10px 7px}.mobile-nav button{font-size:8px}.mobile-nav button span{font-size:17px}}
+@media(max-width:380px){.video-search-row{gap:6px}}
+.modal textarea{display:block;width:100%;margin-top:7px;border:1px solid #dfe6f2;border-radius:8px;padding:11px 12px;color:#1b315e;background:#fff;outline:none;font:inherit;font-size:11px;resize:vertical}
+
+
+/* Google Classroom official icon asset */
+.classroom-logo{
+  background:#fff!important;
+  border:1px solid #dfeee5;
+  padding:5px;
+  overflow:hidden;
+}
+.classroom-logo img{width:100%;height:100%;display:block;object-fit:contain}
+.classroom-open{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border-color:#cce8d5;color:#137b46;background:#f5fbf7;
+}
+.classroom-open:hover{border-color:#79c797;background:#eaf7ef;color:#087e43}
+.classroom-open img{width:22px;height:22px;display:block;flex:none;object-fit:contain}
+.classroom-open span:nth-of-type(1){flex:1;text-align:left}
+
 </style>
 </head>
 <body>
@@ -608,7 +636,7 @@ button, input, select {
         <div class="auth-error" id="auth-error" role="alert"></div>
         <button class="primary-btn auth-submit" type="submit" id="auth-submit">Masuk <span>→</span></button>
         <p class="auth-switch" id="auth-switch-text">Belum punya akun? <button type="button" id="auth-switch">Buat akun</button></p>
-        <p class="auth-disclaimer">Prototype demo · Data akun hanya tersimpan di browser ini.</p>
+        <p class="auth-disclaimer">Akun dan data tersimpan secara lokal di browser ini.</p>
       </form>
     </div>
   </section>
@@ -623,6 +651,8 @@ button, input, select {
         <button class="nav-item active" data-view="dashboard"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span> Dashboard</button>
         <button class="nav-item" data-view="tasks"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 .8.8L6 5M3.5 12l.8.8L6 11M3.5 18l.8.8L6 17"/></svg></span> Daftar Tugas <b id="side-task-count">0</b></button>
         <button class="nav-item" data-view="schedule"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2"/></svg></span> Jadwal Belajar</button>
+        <button class="nav-item" data-view="tools"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg></span> Smart Study Tools</button>
+        <button class="nav-item" data-view="videos"><span>▶</span> Video Belajar</button>
         <button class="nav-item" data-view="profile"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span> Profil Saya</button>
       </nav>
       <div class="sidebar-note">
@@ -701,9 +731,29 @@ button, input, select {
             <button class="outline-btn full-btn" data-go="schedule">Kelola jadwal <span>＋</span></button>
           </section>
         </div>
-        <div class="section-heading" style="margin-top:24px">
-          <div><p class="eyebrow">SMART STUDY TOOLS</p><h2>Belajar lebih terbantu</h2></div>
-          <span class="muted">Fitur tambahan StudyMate</span>
+        <footer class="footer">Made for better days <span>✳</span> StudyMate · 2026</footer>
+      </section>
+
+      <section class="page hidden" id="tasks-view">
+        <div class="page-title-row"><div><p class="eyebrow">STAY ORGANIZED</p><h1>Daftar tugas<span>.</span></h1><p class="subhead">Catat semua tanggung jawabmu, lalu selesaikan satu per satu.</p></div><button class="primary-btn" id="add-task-page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Tambah Tugas</button></div>
+        <section class="panel full-panel">
+          <div class="toolbar"><div class="filter-tabs" id="task-filters"><button class="filter active" data-filter="all">Semua</button><button class="filter" data-filter="pending">Belum selesai</button><button class="filter" data-filter="done">Selesai</button></div><span class="muted" id="task-result-count">0 tugas</span></div>
+          <div class="matrix-heading"><div><p class="eyebrow">PRIORITIZE SMARTER</p><h2>Eisenhower Matrix</h2><p class="muted">Kelompokkan tugas berdasarkan tingkat penting dan mendesaknya.</p></div></div>
+          <div class="eisenhower-grid" id="eisenhower-matrix"></div>
+          <div class="task-list-heading"><p class="eyebrow">ALL YOUR TASKS</p><h2>Daftar semua tugas</h2></div>
+          <div id="all-tasks" class="task-list"></div>
+        </section>
+      </section>
+
+      <section class="page hidden" id="schedule-view">
+        <div class="page-title-row"><div><p class="eyebrow">MAKE TIME FOR WHAT MATTERS</p><h1>Jadwal belajar<span>.</span></h1><p class="subhead">Buat waktu khusus untuk fokus dan berkembang.</p></div><button class="primary-btn" id="add-schedule-page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Tambah Jadwal</button></div>
+        <div class="schedule-intro"><div class="schedule-intro-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2"/></svg></div><div><strong>Small steps, big progress.</strong><p>Jadwal yang konsisten membantu membangun kebiasaan belajar yang baik.</p></div></div>
+        <section class="panel full-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR ROUTINE</p><h2>Semua jadwal</h2></div><span class="muted" id="schedule-count">0 jadwal</span></div><div id="all-schedules" class="schedule-grid"></div></section>
+      </section>
+
+      <section class="page hidden" id="tools-view">
+        <div class="page-title-row">
+          <div><p class="eyebrow">SMART STUDY TOOLS</p><h1>Smart Study Tools<span>.</span></h1><p class="subhead">Gunakan fitur pintar StudyMate untuk mendukung kegiatan belajar sehari-hari.</p></div>
         </div>
         <div class="feature-grid">
           <article class="feature-card">
@@ -718,11 +768,19 @@ button, input, select {
             <button class="outline-btn" type="button" id="enable-reminders">Aktifkan pengingat</button>
           </article>
           <article class="feature-card">
-            <div class="feature-card-head"><span class="feature-symbol">▣</span><h3>Google Classroom</h3></div>
+            <div class="feature-card-head">
+              <span class="feature-symbol classroom-logo" aria-label="Logo resmi Google Classroom" role="img">
+                <img src="https://www.gstatic.com/classroom/logo_square_rounded.svg" alt="Google Classroom" loading="lazy" referrerpolicy="no-referrer">
+              </span>
+              <h3>Google Classroom</h3>
+            </div>
             <div class="feature-status">Perlu koneksi Google resmi</div>
             <p>Hubungkan akun Classroom untuk sinkronisasi tugas. Integrasi otomatis memerlukan OAuth dan backend yang aman.</p>
-            <button class="outline-btn" type="button" id="classroom-connect">Buka Classroom ↗</button>
-            <div class="classroom-note">Untuk demo ini, tombol membuka Classroom. Data tugas belum tersinkron otomatis.</div>
+            <button class="outline-btn classroom-open" type="button" id="classroom-connect">
+              <img src="https://www.gstatic.com/classroom/logo_square_rounded.svg" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">
+              <span>Buka Google Classroom</span><span aria-hidden="true">↗</span>
+            </button>
+            <div class="classroom-note">Tombol ini membuka Google Classroom. Sinkronisasi tugas otomatis belum terhubung.</div>
           </article>
           <article class="feature-card">
             <div class="feature-card-head"><span class="feature-symbol">✓</span><h3>Import tugas manual</h3></div>
@@ -733,18 +791,21 @@ button, input, select {
         <footer class="footer">Made for better days <span>✳</span> StudyMate · 2026</footer>
       </section>
 
-      <section class="page hidden" id="tasks-view">
-        <div class="page-title-row"><div><p class="eyebrow">STAY ORGANIZED</p><h1>Daftar tugas<span>.</span></h1><p class="subhead">Catat semua tanggung jawabmu, lalu selesaikan satu per satu.</p></div><button class="primary-btn" id="add-task-page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Tambah Tugas</button></div>
-        <section class="panel full-panel">
-          <div class="toolbar"><div class="filter-tabs" id="task-filters"><button class="filter active" data-filter="all">Semua</button><button class="filter" data-filter="pending">Belum selesai</button><button class="filter" data-filter="done">Selesai</button></div><span class="muted" id="task-result-count">0 tugas</span></div>
-          <div id="all-tasks" class="task-list"></div>
+      <section class="page hidden" id="videos-view">
+        <div class="page-title-row">
+          <div><p class="eyebrow">LEARN FROM EVERYWHERE</p><h1>Video belajar<span>.</span></h1><p class="subhead">Cari materi di YouTube atau TikTok, lalu simpan tautan penting agar mudah ditemukan lagi.</p></div>
+          <button class="primary-btn" id="add-video-page">＋ Simpan Link</button>
+        </div>
+        <section class="panel video-search-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SMART VIDEO SEARCH</p><h2>Temukan video pembelajaran</h2></div><span class="feature-symbol">⌕</span></div>
+          <label class="video-search-label" for="video-search-query">Topik yang ingin kamu pelajari</label>
+          <div class="video-search-row"><input id="video-search-query" type="search" placeholder="Contoh: cara kerja jaringan komputer, integral, fotosintesis..."><button class="platform-search-btn youtube-search-btn" type="button" data-video-search="youtube"><svg class="platform-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="#ff0033"/></svg><span>Cari di YouTube</span><span aria-hidden="true">↗</span></button><button class="platform-search-btn tiktok-search-btn" type="button" data-video-search="tiktok"><svg class="platform-brand-icon tiktok-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.1 3h3.1c.2 1.9 1.2 3.2 2.8 3.9v3.2a8.2 8.2 0 0 1-4.4-1.5v6.1a6.3 6.3 0 1 1-6.3-6.3c.5 0 .9.1 1.3.2v3.3a3.1 3.1 0 1 0 1.9 2.8V3z" fill="#25f4ee" transform="translate(-1 0)"/><path d="M15.1 3h3.1c.2 1.9 1.2 3.2 2.8 3.9v3.2a8.2 8.2 0 0 1-4.4-1.5v6.1a6.3 6.3 0 1 1-6.3-6.3c.5 0 .9.1 1.3.2v3.3a3.1 3.1 0 1 0 1.9 2.8V3z" fill="#fe2c55" transform="translate(1 0)"/><path d="M15.1 3h3.1c.2 1.9 1.2 3.2 2.8 3.9v3.2a8.2 8.2 0 0 1-4.4-1.5v6.1a6.3 6.3 0 1 1-6.3-6.3c.5 0 .9.1 1.3.2v3.3a3.1 3.1 0 1 0 1.9 2.8V3z" fill="#fff"/></svg><span>Cari di TikTok</span><span aria-hidden="true">↗</span></button></div>
+          <p class="classroom-note">Pencarian akan membuka hasil dari platform pilihanmu. Buka video yang cocok langsung di YouTube atau TikTok, lalu simpan link-nya di koleksi StudyMate.</p>
         </section>
-      </section>
-
-      <section class="page hidden" id="schedule-view">
-        <div class="page-title-row"><div><p class="eyebrow">MAKE TIME FOR WHAT MATTERS</p><h1>Jadwal belajar<span>.</span></h1><p class="subhead">Buat waktu khusus untuk fokus dan berkembang.</p></div><button class="primary-btn" id="add-schedule-page"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Tambah Jadwal</button></div>
-        <div class="schedule-intro"><div class="schedule-intro-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2"/></svg></div><div><strong>Small steps, big progress.</strong><p>Jadwal yang konsisten membantu membangun kebiasaan belajar yang baik.</p></div></div>
-        <section class="panel full-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR ROUTINE</p><h2>Semua jadwal</h2></div><span class="muted" id="schedule-count">0 jadwal</span></div><div id="all-schedules" class="schedule-grid"></div></section>
+        <section class="panel saved-videos-panel">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR PERSONAL LIBRARY</p><h2>Link video tersimpan</h2></div><span class="muted" id="saved-video-count">0 video</span></div>
+          <div id="saved-videos-list" class="saved-videos-list"></div>
+        </section>
       </section>
 
       <section class="page hidden" id="profile-view">
@@ -785,6 +846,8 @@ button, input, select {
     <button class="active" data-view="dashboard"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
     <button data-view="tasks"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 .8.8L6 5M3.5 12l.8.8L6 11M3.5 18l.8.8L6 17"/></svg></span>Tugas</button>
     <button data-view="schedule"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2"/></svg></span>Jadwal</button>
+    <button data-view="tools"><span>✦</span>Tools</button>
+    <button data-view="videos"><span>▶</span>Video</button>
   </nav>
 
   <div class="modal-backdrop hidden" id="task-modal">
@@ -794,6 +857,10 @@ button, input, select {
       <label>Nama tugas<input name="title" placeholder="Contoh: Rangkuman Bab 2" required maxlength="90"></label>
       <label>Mata pelajaran<input name="subject" placeholder="Contoh: Matematika" required maxlength="50"></label>
       <label>Tenggat waktu<input name="due" type="date" required></label>
+      <div class="two-fields">
+        <label>Apakah tugas ini penting?<select name="important"><option value="yes" selected>Ya, penting</option><option value="no">Tidak terlalu penting</option></select></label>
+        <label>Apakah tugas ini mendesak?<select name="urgent"><option value="no" selected>Tidak mendesak</option><option value="yes">Ya, mendesak</option></select></label>
+      </div>
       <div class="modal-actions"><button type="button" class="outline-btn" data-close="task-modal">Batal</button><button class="primary-btn" type="submit">Simpan Tugas <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
     </form>
   </div>
@@ -806,6 +873,18 @@ button, input, select {
       <label>Hari<select name="day" required><option value="">Pilih hari</option><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select></label>
       <div class="two-fields"><label>Mulai<input name="start" type="time" required></label><label>Selesai<input name="end" type="time" required></label></div>
       <div class="modal-actions"><button type="button" class="outline-btn" data-close="schedule-modal">Batal</button><button class="primary-btn" type="submit">Simpan Jadwal <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="video-modal">
+    <form class="modal" id="video-form">
+      <button type="button" class="modal-close" data-close="video-modal">×</button>
+      <p class="eyebrow">SAVE FOR LATER</p><h2>Simpan video<span>.</span></h2><p class="modal-desc">Simpan link materi agar kamu bisa menemukannya kapan saja.</p>
+      <label>Judul video<input name="title" placeholder="Contoh: Belajar subnetting dari dasar" maxlength="90" required></label>
+      <label>Mata pelajaran / topik<input name="subject" placeholder="Contoh: Jaringan Komputer" maxlength="50"></label>
+      <label>Link YouTube atau TikTok<input name="url" id="video-form-url" type="url" placeholder="https://www.youtube.com/watch?v=..." required></label>
+      <label>Catatan (opsional)<textarea name="notes" rows="2" placeholder="Bagian penting yang ingin diingat..." maxlength="180"></textarea></label>
+      <div class="modal-actions"><button type="button" class="outline-btn" data-close="video-modal">Batal</button><button class="primary-btn" type="submit">Simpan Link →</button></div>
     </form>
   </div>
 
@@ -862,18 +941,61 @@ function icon(name, extra=""){
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
-let tasks = JSON.parse(localStorage.getItem("studymate_tasks") || "[]");
-let schedules = JSON.parse(localStorage.getItem("studymate_schedules") || "[]");
+function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(value)?value:[];}catch(_){return [];}}
+let tasks = readArray("studymate_tasks");
+let schedules = readArray("studymate_schedules");
+let savedVideos = readArray("studymate_saved_videos");
 let activeFilter = "all";
 const today = new Date();
 const fmtDate = d => new Date(d+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
 const escapeHTML = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function save(){localStorage.setItem("studymate_tasks",JSON.stringify(tasks));localStorage.setItem("studymate_schedules",JSON.stringify(schedules));}
+function save(){
+ localStorage.setItem("studymate_tasks",JSON.stringify(tasks));
+ localStorage.setItem("studymate_schedules",JSON.stringify(schedules));
+ localStorage.setItem("studymate_saved_videos",JSON.stringify(savedVideos));
+}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2300);}
-function setView(view){["dashboard","tasks","schedule","profile"].forEach(v=>$("#"+v+"-view").classList.toggle("hidden",v!==view));$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#crumb-current").textContent={dashboard:"Dashboard",tasks:"Daftar Tugas",schedule:"Jadwal Belajar",profile:"Profil Saya"}[view];window.scrollTo({top:0,behavior:"smooth"});}
-function taskHTML(t){const late=!t.done&&t.due<new Date().toISOString().slice(0,10);return `<div class="task-row"><button class="task-check ${t.done?"checked":""}" data-toggle="${t.id}" aria-label="Ubah status">${t.done?icon("check"):""}</button><div class="task-main"><strong style="${t.done?"text-decoration:line-through;color:#9aa6bb":""}">${escapeHTML(t.title)}</strong><small>${escapeHTML(t.subject)} · ${t.done?"Selesai":"Tenggat "+fmtDate(t.due)}</small></div><span class="task-due ${late?"late":""}">${t.done?"Done":late?"Terlambat":fmtDate(t.due)}</span><div class="task-actions"><button class="mini-action" data-delete="${t.id}" aria-label="Hapus tugas">${icon("trash")}</button></div></div>`;}
+function setView(view){
+ ["dashboard","tasks","schedule","tools","videos","profile"].forEach(v=>$("#"+v+"-view")?.classList.toggle("hidden",v!==view));
+ $$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ $("#crumb-current").textContent={dashboard:"Dashboard",tasks:"Daftar Tugas",schedule:"Jadwal Belajar",tools:"Smart Study Tools",videos:"Video Belajar",profile:"Profil Saya"}[view]||"Dashboard";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function taskHTML(t){const due=t.due||"";const late=!t.done&&due&&due<new Date().toISOString().slice(0,10);return `<div class="task-row"><button class="task-check ${t.done?"checked":""}" data-toggle="${t.id}" aria-label="Ubah status">${t.done?icon("check"):""}</button><div class="task-main"><strong style="${t.done?"text-decoration:line-through;color:#9aa6bb":""}">${escapeHTML(t.title)}</strong><small>${escapeHTML(t.subject||"Tanpa mata pelajaran")} · ${t.done?"Selesai":due?"Tenggat "+fmtDate(due):"Belum ada tenggat"}</small></div><span class="task-due ${late?"late":""}">${t.done?"Done":late?"Terlambat":due?fmtDate(due):"-"}</span><div class="task-actions"><button class="mini-action" data-delete="${t.id}" aria-label="Hapus tugas">${icon("trash")}</button></div></div>`;}
 function scheduleHTML(s,card=false){return card?`<div class="schedule-card"><div class="day-badge">${escapeHTML(s.day.slice(0,3).toUpperCase())}</div><div class="schedule-card-info"><strong>${escapeHTML(s.title)}</strong><small>${s.start} – ${s.end}</small></div><button class="mini-action" data-delete-schedule="${s.id}" aria-label="Hapus jadwal">${icon("trash")}</button></div>`:`<div class="schedule-item"><div class="schedule-time">${s.start}<br>${s.end}</div><div class="schedule-divider"></div><div><strong>${escapeHTML(s.title)}</strong><small>${escapeHTML(s.day)}</small></div></div>`;}
 function empty(title,desc){return `<div class="empty-state"><b>${title}</b>${desc}</div>`;}
+function taskPriority(t){return {important:t.important===undefined?true:!!t.important,urgent:!!t.urgent};}
+function matrixTaskHTML(t){
+ const p=taskPriority(t),selected=(p.important?"yes":"no")+"-"+(p.urgent?"yes":"no");
+ const due=t.due?"Tenggat "+fmtDate(t.due):"Belum ada tenggat";
+ return `<article class="matrix-task"><div class="matrix-task-top"><button class="task-check" data-toggle="${t.id}" aria-label="Tandai selesai"></button><strong>${escapeHTML(t.title)}</strong></div><small>${escapeHTML(t.subject||"Tanpa mata pelajaran")} · ${escapeHTML(due)}</small><div class="matrix-task-bottom"><select class="matrix-move" data-move-task="${t.id}" aria-label="Pindahkan kuadran"><option value="yes-yes" ${selected==="yes-yes"?"selected":""}>Penting + Mendesak</option><option value="yes-no" ${selected==="yes-no"?"selected":""}>Penting + Tidak mendesak</option><option value="no-yes" ${selected==="no-yes"?"selected":""}>Tidak penting + Mendesak</option><option value="no-no" ${selected==="no-no"?"selected":""}>Tidak penting + Tidak mendesak</option></select><button class="mini-action" data-delete="${t.id}" aria-label="Hapus tugas">${icon("trash")}</button></div></article>`;
+}
+function renderMatrix(){
+ const pending=tasks.filter(t=>!t.done);
+ const groups=[
+  {key:"q1",title:"Kerjakan sekarang",desc:"Penting dan mendesak",match:t=>taskPriority(t).important&&taskPriority(t).urgent},
+  {key:"q2",title:"Jadwalkan",desc:"Penting, tetapi belum mendesak",match:t=>taskPriority(t).important&&!taskPriority(t).urgent},
+  {key:"q3",title:"Delegasikan / percepat",desc:"Mendesak, tetapi kurang penting",match:t=>!taskPriority(t).important&&taskPriority(t).urgent},
+  {key:"q4",title:"Batasi / kerjakan nanti",desc:"Tidak penting dan tidak mendesak",match:t=>!taskPriority(t).important&&!taskPriority(t).urgent}
+ ];
+ $("#eisenhower-matrix").innerHTML=groups.map(g=>{const items=pending.filter(g.match);return `<section class="matrix-quadrant ${g.key}"><div class="matrix-q-head"><div><strong>${g.title}</strong><small>${g.desc}</small></div><span class="matrix-count">${items.length} tugas</span></div><div class="matrix-items">${items.map(matrixTaskHTML).join("")||'<div class="matrix-empty">Belum ada tugas di kuadran ini.</div>'}</div></section>`;}).join("");
+}
+function detectVideo(raw){
+ try{
+  const url=new URL(String(raw||"").trim());
+  if(!["https:","http:"].includes(url.protocol))return null;
+  const host=url.hostname.toLowerCase().replace(/^www\./,"");
+  if(host==="youtu.be"||host==="youtube.com"||host.endsWith(".youtube.com")||host==="youtube-nocookie.com"||host.endsWith(".youtube-nocookie.com"))return {platform:"YouTube",url:url.href};
+  if(host==="tiktok.com"||host.endsWith(".tiktok.com"))return {platform:"TikTok",url:url.href};
+  return null;
+ }catch(_){return null;}
+}
+function platformLogo(platform){if(platform==="YouTube")return `<svg class="video-mini-brand" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0033"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="#fff"/></svg>`;return `<svg class="video-mini-brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.1 3h3.1c.2 1.9 1.2 3.2 2.8 3.9v3.2a8.2 8.2 0 0 1-4.4-1.5v6.1a6.3 6.3 0 1 1-6.3-6.3c.5 0 .9.1 1.3.2v3.3a3.1 3.1 0 1 0 1.9 2.8V3z" fill="currentColor"/></svg>`;}
+function savedVideoHTML(v){const platform=detectVideo(v.url)?.platform||v.platform||"Video";const slug=platform==="YouTube"?"youtube":"tiktok";const platformLabel=platform==="YouTube"?"Buka di YouTube":"Buka di TikTok";const logo=platformLogo(platform);return `<article class="saved-video-card"><div class="saved-video-card-top"><div><strong>${escapeHTML(v.title)}</strong><small>${escapeHTML(v.subject||"Tanpa kategori")}</small></div><span class="video-platform-tag ${slug}">${logo}${platform}</span></div>${v.notes?`<p>${escapeHTML(v.notes)}</p>`:""}<div class="saved-video-actions"><a class="${slug}" href="${escapeHTML(v.url)}" target="_blank" rel="noopener noreferrer">${logo}${platformLabel} ↗</a><button type="button" class="mini-action" data-delete-video="${v.id}" aria-label="Hapus link">${icon("trash")}</button></div></article>`;}
+function renderVideos(){
+ $("#saved-video-count").textContent=savedVideos.length+" video";
+ $("#saved-videos-list").innerHTML=[...savedVideos].reverse().map(savedVideoHTML).join("")||'<div class="video-library-empty">Belum ada video tersimpan. Simpan link yang ingin kamu pelajari nanti.</div>';
+}
 function render(){
  const done=tasks.filter(t=>t.done).length,pending=tasks.length-done,pct=tasks.length?Math.round(done/tasks.length*100):0;
  $("#total-stat").textContent=tasks.length;$("#pending-stat").textContent=pending;$("#done-stat").textContent=done;$("#progress-stat").textContent=pct+"%";$("#progress-bar").style.width=pct+"%";$("#progress-caption").textContent=tasks.length?`${done} dari ${tasks.length} tugas telah selesai`:"Ayo mulai langkah pertamamu";$("#side-task-count").textContent=pending;
@@ -886,6 +1008,8 @@ function render(){
  $("#upcoming-schedules").innerHTML=ordered.slice(0,3).map(s=>scheduleHTML(s)).join("")||empty("Jadwalmu masih kosong","Buat jadwal belajar agar waktumu lebih terarah.");
  $("#all-schedules").innerHTML=ordered.map(s=>scheduleHTML(s,true)).join("")||empty("Belum ada jadwal belajar","Klik “Tambah Jadwal” untuk membuat rutinitas belajarmu.");
  $("#schedule-count").textContent=`${schedules.length} jadwal`;
+ renderMatrix();
+ renderVideos();
 }
 function openModal(id){$("#"+id).classList.remove("hidden");}
 function closeModal(id){$("#"+id).classList.add("hidden");}
@@ -897,13 +1021,24 @@ document.addEventListener("click",e=>{
  const toggle=e.target.closest("[data-toggle]");if(toggle){const t=tasks.find(x=>x.id===toggle.dataset.toggle);if(t){t.done=!t.done;save();render();toast(t.done?"Tugas ditandai selesai. Nice work!":"Status tugas diperbarui.");}return;}
  const del=e.target.closest("[data-delete]");if(del){tasks=tasks.filter(x=>x.id!==del.dataset.delete);save();render();toast("Tugas berhasil dihapus.");return;}
  const delS=e.target.closest("[data-delete-schedule]");if(delS){schedules=schedules.filter(x=>x.id!==delS.dataset.deleteSchedule);save();render();toast("Jadwal berhasil dihapus.");return;}
- const filter=e.target.closest("[data-filter]");if(filter){activeFilter=filter.dataset.filter;$$(".filter").forEach(b=>b.classList.toggle("active",b===filter));render();}
+   const filter=e.target.closest("[data-filter]");if(filter){activeFilter=filter.dataset.filter;$$(".filter").forEach(b=>b.classList.toggle("active",b===filter));render();return;}
+ const delVideo=e.target.closest("[data-delete-video]");if(delVideo){savedVideos=savedVideos.filter(v=>v.id!==delVideo.dataset.deleteVideo);save();render();toast("Link video dihapus dari koleksi.");return;}
+ const searchVideo=e.target.closest("[data-video-search]");if(searchVideo){const q=$("#video-search-query").value.trim();if(!q){toast("Tulis topik yang ingin kamu cari dulu.");$("#video-search-query").focus();return;}const target=searchVideo.dataset.videoSearch==="tiktok"?"https://www.tiktok.com/search?q=":"https://www.youtube.com/results?search_query=";window.open(target+encodeURIComponent(q),"_blank","noopener,noreferrer");return;}
+});
+document.addEventListener("change",e=>{
+ const move=e.target.closest("[data-move-task]");if(move){const task=tasks.find(t=>t.id===move.dataset.moveTask);if(task){const [important,urgent]=move.value.split("-");task.important=important==="yes";task.urgent=urgent==="yes";save();render();toast("Prioritas tugas diperbarui.");}return;}
 });
 $("#quick-add").onclick=$("#add-task-page").onclick=()=>openModal("task-modal");
 $("#add-schedule-page").onclick=()=>openModal("schedule-modal");
 $("#see-tasks").onclick=e=>{e.preventDefault();setView("tasks");};
-$("#task-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);tasks.push({id:id(),title:f.get("title").trim(),subject:f.get("subject").trim(),due:f.get("due"),done:false});save();render();e.currentTarget.reset();closeModal("task-modal");toast("Tugas baru berhasil disimpan!");});
+$("#task-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);tasks.push({id:id(),title:f.get("title").trim(),subject:f.get("subject").trim(),due:f.get("due"),important:f.get("important")==="yes",urgent:f.get("urgent")==="yes",done:false});save();render();e.currentTarget.reset();closeModal("task-modal");toast("Tugas baru berhasil disimpan!");});
 $("#schedule-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(f.get("end")<=f.get("start")){toast("Waktu selesai harus setelah waktu mulai.");return;}schedules.push({id:id(),title:f.get("title").trim(),day:f.get("day"),start:f.get("start"),end:f.get("end")});save();render();e.currentTarget.reset();closeModal("schedule-modal");toast("Jadwal belajar berhasil ditambahkan!");});
+$("#add-video-page").onclick=()=>openModal("video-modal");
+$("#video-form").addEventListener("submit",e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);const meta=detectVideo(f.get("url"));if(!meta){toast("Link harus berasal dari YouTube atau TikTok.");return;}
+ savedVideos.push({id:id(),title:f.get("title").trim(),subject:f.get("subject").trim(),url:meta.url,notes:f.get("notes").trim(),platform:meta.platform,createdAt:new Date().toISOString()});
+ save();render();e.currentTarget.reset();closeModal("video-modal");toast("Link video berhasil disimpan!");
+});
 $$(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);}));
 $("#today-label").textContent=today.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"});
 $("#overview-date").textContent=today.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -914,11 +1049,12 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     closeModal("task-modal");
     closeModal("schedule-modal");
+    closeModal("video-modal");
   }
 });
 
 // Prevent accidental double submission while keeping the form responsive.
-["task-form","schedule-form"].forEach(formId => {
+["task-form","schedule-form","video-form"].forEach(formId => {
   const form = document.getElementById(formId);
   if (!form) return;
   form.addEventListener("submit", () => {
@@ -1022,7 +1158,7 @@ document.getElementById("auth-form").addEventListener("submit",e=>{
   localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(user));
   error.textContent="";
   showApp(user);
-  toast(authMode==="register"?"Akun demo berhasil dibuat. Selamat belajar!":"Berhasil masuk. Profil lokalmu dimuat kembali!");
+  toast(authMode==="register"?"Akun berhasil dibuat dan disimpan di browser ini.":"Berhasil masuk. Profil lokalmu dimuat kembali!");
   document.getElementById("auth-form").reset();
 });
 
